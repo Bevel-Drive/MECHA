@@ -16,6 +16,7 @@
 | 1.7 | RAL host mínima (SDL3, janela, blit) | `targets/host/ral/` | janela abre, limpa tela |
 | 1.8 | Conformidade nível 1 no host | `tests/conformance/host/` | `mecha conform` verde |
 | 1.9 | Sonda de ABI no host + comparador | `tests/conformance/common/`, `tools/conform_compare.zig` | **feito** — 17/17 campos, falha quando adulterado |
+| 1.10 | Emissor de JSON Schema para editores | `src/build/emit/schema.zig`, `tools/schema.zig` | **feito** — `zig build schema`, deterministico, 4 testes |
 
 **Saída da semana:** um `.ads`/`.gds` que *descreve* o PC e um executável que o respeita.
 

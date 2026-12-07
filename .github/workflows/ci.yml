@@ -35,8 +35,23 @@ jobs:
           version: 0.17.1
       - name: .ads/.gds + vocabulario de capabilities
         run: zig build validate
-      - name: Testes do modelo
+      - name: Validacao do modelo e do emissor (inclui parse do JSON gerado)
         run: zig build test
+
+  schema:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: O schema gerado e deterministico
+        run: |
+          zig build schema
+          sha256sum build/schema/*.json > /tmp/first
+          zig build schema
+          sha256sum build/schema/*.json > /tmp/second
+          diff /tmp/first /tmp/second
 
   core:
     runs-on: ubuntu-latest

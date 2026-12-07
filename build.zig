@@ -47,6 +47,31 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(conform);
 
+    // --- mecha schema emit ---------------------------------------------------
+    const schema = b.addExecutable(.{
+        .name = "mecha-schema",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/schema.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    schema.root_module.addImport("model", model_module);
+    schema.root_module.addImport("emit/schema.zig", b.createModule(.{
+        .root_source_file = b.path("src/build/emit/schema.zig"),
+        .target = target,
+        .optimize = optimize,
+    }));
+    b.installArtifact(schema);
+
+    const run_schema = b.addRunArtifact(schema);
+    run_schema.setCwd(b.path("."));
+    if (b.option([]const u8, "out", "Diretorio de saida do schema")) |directory| {
+        run_schema.addArg(directory);
+    }
+    b.step("schema", "Gera JSON Schema a partir do modelo (artefato para editores)")
+        .dependOn(&run_schema.step);
+
     // --- testes do modelo ---------------------------------------------------
     const model_tests = b.addTest(.{ .root_module = model_module });
     const run_model_tests = b.addRunArtifact(model_tests);
@@ -69,8 +94,9 @@ pub fn build(b: *std.Build) void {
     });
     b.step("no-python", "Falha se houver qualquer arquivo .py").dependOn(&no_python.step);
 
-    const check = b.step("check", "validate + test + no-python");
+    const check = b.step("check", "validate + test + schema + no-python");
     check.dependOn(&run_validate.step);
+    check.dependOn(&run_schema.step);
     check.dependOn(&run_model_tests.step);
     check.dependOn(&no_python.step);
 }

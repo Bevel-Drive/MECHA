@@ -43,25 +43,17 @@ honesto de implementação.
 Requisitos: **Zig 0.17.1** e um `cc`. Sem Python, sem `pip` (ADR 0008).
 
 ```sh
-# valida todos os .ads/.gds + o vocabulario de capabilities
-zig build validate
+zig build validate   # valida todos os .ads/.gds + o vocabulario de capabilities
+zig build schema     # gera JSON Schema para editores em build/schema/
+zig build check      # validate + test + schema + guarda de stack
 ```
 
 ```
-[ OK ] targets/gba/mecha.ads
-[ OK ] targets/genesis/mecha.ads
-[ OK ] targets/host/mecha.ads
-[ OK ] targets/gba/mecha.gds
-[ OK ] targets/genesis/mecha.gds
-[ OK ] targets/host/mecha.gds
-
 3 alvo(s) lido(s), 0 arquivo(s) com erro de parse, 0 diagnostico(s)
 ```
 
-```sh
-# suite completa: validate + testes do modelo + guarda de stack
-zig build check
-```
+Os `.ads`/`.gds` sao **ZON**. O schema sao os tipos de `src/build/model.zig` (ADR 0008);
+o JSON Schema em `build/schema/` e artefato gerado, so para editores.
 
 ### Conformidade de ABI
 

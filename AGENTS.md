@@ -151,3 +151,15 @@ Todo arquivo novo começa com:
 ```
 
 Sem cabeçalho de autor, sem data, sem versão. Ver `docs/adr/0005-licenciamento.md`.
+
+## 11. Artefatos gerados
+
+Nunca edite, versione ou "conserte" um arquivo em `build/`. Em particular
+`build/schema/*.schema.json` e **saida** de `src/build/emit/schema.zig`.
+
+Se o JSON Schema gerado estiver errado, o bug está em `src/build/model.zig` ou no emissor —
+nunca no `.json`. Corrigir o artefato é o mesmo que corrigir o resultado de um teste para
+ele passar.
+
+O único JSON Schema válido é o gerado: `zig build schema`. Se um editor reclamar do
+autocomplete, o problema é no emissor, e a correção entra com teste.

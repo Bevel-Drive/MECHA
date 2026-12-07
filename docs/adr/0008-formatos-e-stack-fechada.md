@@ -54,12 +54,14 @@ capability fora do vocabulário). Os `schemas/*.json` foram removidos.
 - O validador e o futuro resolvedor compartilham o mesmo modelo tipado — impossível divergir.
 - Diagnósticos com linha e coluna do próprio parser ZON.
 - Endereços hexadecimais e comentários preservados nos arquivos de hardware.
-- `zig build check` = validate + test + no-python, em um comando, sem rede.
+- `zig build check` = validate + test + schema + no-python, em um comando, sem rede.
 
 ### Negativas (aceitas)
-- **Perde-se o autocomplete de editor que JSON Schema dava.** Mitigação planejada:
-  `mecha schema emit` gera um JSON Schema *a partir* dos tipos Zig, para uso apenas de
-  editor. A fonte de verdade continua sendo o Zig — o arquivo emitido é artefato.
+- **Perde-se o autocomplete de editor que JSON Schema nativo dava.** **Mitigacao
+  implementada:** `zig build schema` emite JSON Schema *a partir* dos tipos Zig
+  (`src/build/emit/schema.zig`) em `build/schema/`, ignorado pelo git. A fonte de verdade
+  continua sendo o Zig; o arquivo emitido e artefato e a CI falha se a emissao nao for
+  deterministica.
 - ZON exige `.{ }` e `.campo =`, o que é mais verboso que YAML. Aceito: um `.ads` é escrito
   uma vez por alvo e raramente revisitado.
 - Zig muda entre versões; `minimum_zig_version` no `build.zig.zon` é obrigatório.

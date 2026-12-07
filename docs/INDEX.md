@@ -100,6 +100,7 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `src/build/capabilities.zig` | vocabulario fechado de 23 capabilities (ADR 0006) |
 | `tools/validate.zig` | CLI: valida todos os alvos do repositorio |
 | `tools/conform_compare.zig` | comparador de relatorio de sonda de ABI |
+| `tools/schema.zig` + `src/build/emit/schema.zig` | emite JSON Schema a partir do modelo, para editores |
 | `targets/STATUS.md` | matriz de estado dos alvos |
 | `docs/issues-backlog.md` | problemas achados fora de escopo |
 
@@ -129,6 +130,7 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 | Sonda de ABI (transporte) | `targets/*/conform/abi_probe.c` | ⚠️ host ✅; genesis escrito, não compilado |
 | Comparador de conformidade | `tools/conform_compare.zig` | ✅ testado nos dois sentidos (passa/falha) |
 | Validador | `tools/validate.zig` + `src/build/model.zig` | ✅ implementado em Zig |
+| Emissor de JSON Schema | `src/build/emit/schema.zig` | ✅ `zig build schema`, deterministico |
 | Resolvedor / `ToolchainPlan` | `src/build/*.zig` | ❌ **não existe** (semana 1) |
 | Gerador `mecha_caps.h` | `src/build/generator.zig` | ❌ não existe; há exemplo em `targets/*/generated/` |
 | Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |

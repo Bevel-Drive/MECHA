@@ -49,6 +49,15 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `prompts/calibration/` — bateria de tarefas com resposta correta conhecida; C-001 mede se
   o prompt impede a IA de inventar hardware.
 
+### Adicionado (semana 1)
+- `src/build/emit/schema.zig` + `tools/schema.zig` — `zig build schema` emite JSON Schema
+  a partir do modelo Zig, em `build/schema/` (ignorado pelo git). Devolve o autocomplete de
+  editor sem reintroduzir uma segunda fonte de verdade. 4 testes: JSON valido, enum fechado,
+  opcional aceita null, emissao deterministica.
+- `pub const required` em `Ads` e `Gds`: lista explicita dos campos obrigatorios, consumida
+  pelo emissor.
+- CI: job `schema` falha se a emissao nao for deterministica.
+
 ### Alterado
 - **Removido todo o Python do projeto.** `tools/validate.py` e `tools/conform_compare.py` foram
   reescritos em Zig (`tools/validate.zig`, `tools/conform_compare.zig`), com a logica em
