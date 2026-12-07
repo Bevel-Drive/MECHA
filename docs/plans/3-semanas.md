@@ -1,0 +1,71 @@
+# Plano de 3 semanas — fatia vertical
+
+> Objetivo: provar o **contrato**, não a cobertura.
+> Kill criteria em `docs/01-auditoria-de-viabilidade.md` §7.
+
+## Semana 1 — Contrato e host
+
+| # | Entrega | Arquivo(s) | Pronto quando |
+|---|---|---|---|
+| 1.1 | Schemas `mecha.ads/1` e `mecha.gds/1` | `schemas/*.json` | validam os 3 exemplos do repo |
+| 1.2 | Validador + mensagens de erro com caminho JSON | `src/build/schema.zig` | erro aponta `cpu[0].clock_hz: expected integer` |
+| 1.3 | `mecha.ads`/`mecha.gds` do host | `targets/host/` | `mecha validate --target host` |
+| 1.4 | `ToolchainPlan` + `--explain` | `src/build/resolver.zig` | imprime plano determinístico |
+| 1.5 | Gerador `mecha_caps.h` | `src/build/generator.zig` | `MECHA_HAS_*` presentes |
+| 1.6 | `mecha_ral.h` congelado (v0) | `src/core/include/mecha/` | compila no host |
+| 1.7 | RAL host mínima (SDL3, janela, blit) | `targets/host/ral/` | janela abre, limpa tela |
+| 1.8 | Conformidade nível 1 no host | `tests/conformance/host/` | `zig build conform` verde |
+
+**Saída da semana:** um `.ads`/`.gds` que *descreve* o PC e um executável que o respeita.
+
+## Semana 2 — Primeiro alvo real (GBA)
+
+Escolha do GBA por: toolchain estável (devkitARM), arquitetura simples, emulador
+determinístico (mGBA), documentação pública excelente (GBATEK). **Não** escolha Genesis
+primeiro: o 68000 + Z80 + VDP + header Sega multiplica as variáveis na primeira tentativa.
+
+| # | Entrega | Pronto quando |
+|---|---|---|
+| 2.1 | `targets/gba/mecha.ads` + `mecha.gds` | `validated` |
+| 2.2 | Linker script + startup + header do cartucho | emulador boota |
+| 2.3 | RAL GBA: modo 3 (framebuffer) | cor sólida na tela = nível 1 |
+| 2.4 | RAL GBA: modo 0 (tiles) + OAM + paleta | sprite se move |
+| 2.5 | Pipeline de assets: PNG→tiles planar/chunky 4bpp | 1 tileset do jogo carrega |
+| 2.6 | Input + timer | gameplay responde |
+| 2.7 | Conformidade nível 2 | `gds_sprite_max_per_scanline_is_exact` passa |
+
+**Saída da semana:** se o item 2.7 falhar, o modelo está errado — pare e reescope.
+
+## Semana 3 — Prova de portabilidade + governança
+
+| # | Entrega | Pronto quando |
+|---|---|---|
+| 3.1 | Jogo de referência (1 tela, 300–600 LOC) | roda no host **e** no GBA, mesmo fonte |
+| 3.2 | Segundo alvo: Genesis (VDP + PSG + header) **ou** host-Vulkan (SDL_GPU), o que custar menos | nível 1 + 2 |
+| 3.3 | `zig build --target X` sem editar o jogo | zero `#ifdef` no jogo |
+| 3.4 | CI: matriz host + gba (+ genesis) com emulador headless | PR bloqueia em falha |
+| 3.5 | Lints: names, symbols, layers | verdes no repo |
+| 3.6 | `targets/STATUS.md` gerado | 3 alvos listados com estado honesto |
+| 3.7 | `prompts/` afinados com os erros reais da semana 1–2 | 5 entradas em `ai-failure-library.md` |
+
+**Saída da semana:** a pergunta "dá para adicionar um alvo novo sem tocar no core?" tem
+resposta medida em horas, não em opinião.
+
+## Ordem de alvos recomendada (pós-semanas 3, por custo crescente)
+
+1. **host** — referência semântica de tudo.
+2. **GBA** — valida `tile_sprite_scanline` com toolchain moderna.
+3. **Genesis** — valida 68000 + big-endian + DMA + orçamento de scanline.
+4. **NES** (cc65) — valida `framebuffer_chunky`-adjacent e o caminho de 8 bits, sem heap.
+5. **PS1** (PSn00bSDK) — valida `rasterizer_fixed` e o primeiro pipeline 3D.
+6. **Dreamcast** (KOS) — valida SH-4 e streaming de mídia.
+7. **SNES** — só quando houver `816-tcc` estável; até lá, `draft`.
+
+## Anti-metas explícitas (não fazer nestas 3 semanas)
+
+- Editor visual, inspector, hot-reload de cena.
+- C++ no runtime, ECS sofisticada, sistema de reflexão.
+- Suporte a 3D no GBA/Genesis.
+- Lua no GBA.
+- Áudio ADPCM (só PSG/registrador simples, se sobrar tempo).
+- Qualquer backend de CPU próprio.

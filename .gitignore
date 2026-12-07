@@ -21,7 +21,7 @@ zig-cache/
 *.sfc
 *.smc
 *.bin
-*.md
+# NB: ROMs de Mega Drive usam .md; ficam em build/ (ja ignorado).
 *.32x
 *.cue
 *.iso
