@@ -1,0 +1,36 @@
+# Artefatos de build
+build/
+zig-out/
+.zig-cache/
+zig-cache/
+
+# Objetos e binários
+*.o
+*.a
+*.so
+*.dylib
+*.elf
+*.map
+*.sym
+
+# ROMs geradas (nunca versionar)
+*.gba
+*.gbc
+*.gb
+*.nes
+*.sfc
+*.smc
+*.bin
+*.md
+*.32x
+*.cue
+*.iso
+*.dol
+*.nro
+*.cia
+
+# Ferramentas
+*.dSYM/
+.DS_Store
+__pycache__/
+*.pyc

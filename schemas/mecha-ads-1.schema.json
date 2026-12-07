@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mecha.dev/schemas/mecha-ads-1.schema.json",
+  "title": "MECHA Architectural Data Structure v1",
+  "description": "Descreve um alvo de execucao: CPU, memoria, barramento, toolchain, boot e artefatos. Ver docs/specs/ads-spec.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "id", "status", "meta", "cpu", "memory", "bus", "toolchain", "boot", "artifacts", "constraints"],
+  "properties": {
+    "schema": { "const": "mecha.ads/1" },
+    "id": { "$ref": "#/$defs/target_id" },
+    "status": { "enum": ["draft", "validated", "bootable", "playable", "certified"] },
+
+    "meta": { "$ref": "#/$defs/meta" },
+    "cpu": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/cpu" }
+    },
+    "memory": { "$ref": "#/$defs/memory" },
+    "bus": { "$ref": "#/$defs/bus" },
+    "toolchain": { "$ref": "#/$defs/toolchain" },
+    "boot": { "$ref": "#/$defs/boot" },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/artifact" }
+    },
+    "constraints": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/constraint" }
+    },
+    "ral": { "$ref": "#/$defs/ral" }
+  },
+
+  "$defs": {
+    "target_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*){1,2}$",
+      "description": "Canonico: <vendor>.<family>[.<variant>]"
+    },
+
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name", "vendor", "family", "release_year", "generation", "references"],
+      "properties": {
+        "display_name": { "type": "string", "minLength": 2 },
+        "vendor": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "family": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "release_year": { "type": "integer", "minimum": 1972, "maximum": 2100 },
+        "discontinued_year": { "type": ["integer", "null"] },
+        "generation": { "type": "integer", "minimum": 1, "maximum": 9 },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "diff"],
+            "properties": {
+              "id": { "type": "string" },
+              "diff": { "type": "string", "minLength": 4 }
+            }
+          }
+        },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "format": "uri-reference" }
+        },
+        "license_note": { "type": ["string", "null"] }
+      }
+    },
+
+    "cpu": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "role", "core", "isa_profile", "clock_hz", "endianness",
+                   "address_bus_bits", "data_bus_bits", "native_word_bits",
+                   "has_mmu", "has_fpu", "cycle_model"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "role": { "enum": ["main", "sound", "io", "coprocessor", "dsp"] },
+        "core": { "type": "string", "pattern": "^[a-z][a-z0-9_]*\\.[a-z0-9_]+$",
+                  "description": "ex.: motorola.m68000, arm.arm7tdmi, ricoh.5a22" },
+        "isa_profile": { "type": "string", "minLength": 2 },
+        "clock_hz": { "type": "integer", "minimum": 1 },
+        "endianness": { "enum": ["little", "big", "bi"] },
+        "address_bus_bits": { "type": "integer", "minimum": 8, "maximum": 64 },
+        "data_bus_bits": { "type": "integer", "minimum": 4, "maximum": 512 },
+        "native_word_bits": { "enum": [8, 16, 32, 64] },
+        "registers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "general_purpose": { "type": "integer", "minimum": 0 },
+            "float": { "type": "integer", "minimum": 0 },
+            "vector": { "type": "integer", "minimum": 0 }
+          }
+        },
+        "has_mmu": { "type": "boolean" },
+        "has_fpu": { "type": "boolean" },
+        "coprocessors": { "type": "array", "items": { "type": "string" } },
+        "cycle_model": { "enum": ["exact", "approx", "none"] },
+        "isr_vectors": { "type": "integer", "minimum": 0 },
+        "notes": { "type": "string" }
+      }
+    },
+
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["address_space_bytes", "regions", "stack"],
+      "properties": {
+        "address_space_bytes": { "type": "integer", "minimum": 256 },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/memory_region" }
+        },
+        "stack": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["region", "size", "grows", "alignment_bytes"],
+          "properties": {
+            "region": { "type": "string" },
+            "size": { "type": "integer", "minimum": 16 },
+            "grows": { "enum": ["down", "up"] },
+            "alignment_bytes": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "heap": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["region", "alignment_bytes", "policy"],
+          "properties": {
+            "region": { "type": "string" },
+            "alignment_bytes": { "type": "integer", "minimum": 1 },
+            "policy": { "enum": ["first_fit", "none"] },
+            "reserved_from_stack": { "type": "boolean" }
+          }
+        },
+        "io_map": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "base", "size", "access"],
+            "properties": {
+              "id": { "type": "string" },
+              "base": { "type": "integer", "minimum": 0 },
+              "size": { "type": "integer", "minimum": 1 },
+              "access": { "enum": ["read", "write", "read_write"] },
+              "notes": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "memory_region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "base", "size", "writable"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "kind": {
+          "enum": ["cartridge_rom", "work_ram", "video_ram", "audio_ram", "save_ram",
+                   "cd_rom", "boot_rom", "io_registers", "dma_buffer", "scratchpad",
+                   "external_bus"]
+        },
+        "base": { "type": "integer", "minimum": 0 },
+        "size": { "type": "integer", "minimum": 1 },
+        "writable": { "type": "boolean" },
+        "executable": { "type": "boolean" },
+        "cacheable": { "type": "boolean" },
+        "default_allocator": { "type": "boolean" },
+        "allow_overlay": { "type": "boolean" }
+      }
+    },
+
+    "bus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["word_size_bytes", "max_transfer_bytes", "coherency"],
+      "properties": {
+        "word_size_bytes": { "type": "integer", "enum": [1, 2, 4, 8] },
+        "max_transfer_bytes": { "type": "integer", "minimum": 1 },
+        "wait_states": {
+          "type": ["object", "null"],
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "dma_channels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "max_bytes", "alignment_bytes"],
+            "properties": {
+              "id": { "type": "string" },
+              "source": { "type": "string" },
+              "dest": { "type": "string" },
+              "max_bytes": { "type": "integer", "minimum": 1 },
+              "trigger": { "enum": ["software", "vblank", "hblank", "external"] },
+              "alignment_bytes": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "coherency": { "enum": ["none", "write_through", "icache_flush_required"] }
+      }
+    },
+
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "target_triple", "abi", "linker", "c_standard",
+                   "freestanding", "flags", "linker_script", "startup_source"],
+      "properties": {
+        "family": {
+          "enum": ["gcc", "clang", "cc65", "sdcc", "wla-dx", "llvm-mos", "tcc-816"]
+        },
+        "target_triple": { "type": "string", "minLength": 3 },
+        "abi": { "type": "string", "pattern": "^mecha\\.[a-z0-9_.]+$",
+                 "description": "ABI declarada pelo alvo; verificada pela conformidade" },
+        "assembler": { "enum": ["gas", "ca65", "wla", "nasm", "integrated"] },
+        "linker": { "type": "string" },
+        "c_standard": { "const": "c99" },
+        "freestanding": { "const": true },
+        "flags": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["compile", "link"],
+          "properties": {
+            "compile": { "type": "array", "items": { "type": "string" } },
+            "link": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "linker_script": { "type": "string" },
+        "startup_source": { "type": "string" },
+        "provided_libraries": { "type": "array", "items": { "type": "string" } },
+        "requires_libraries": { "type": "array", "items": { "type": "string" } },
+        "toolchain_source": { "type": "string" },
+        "toolchain_version_pin": { "type": ["string", "null"] }
+      }
+    },
+
+    "boot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entry_symbol", "reset_behavior", "bios_required"],
+      "properties": {
+        "entry_symbol": { "type": "string" },
+        "vector_table": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["region", "offset", "entries", "format"],
+          "properties": {
+            "region": { "type": "string" },
+            "offset": { "type": "integer", "minimum": 0 },
+            "entries": { "type": "integer", "minimum": 1 },
+            "format": { "type": "string" }
+          }
+        },
+        "header": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["kind", "size_bytes", "fields"],
+          "properties": {
+            "kind": { "type": "string" },
+            "size_bytes": { "type": "integer", "minimum": 1 },
+            "fields": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "reset_behavior": { "enum": ["vector_fetch", "entry_at_fixed_address", "bios_handoff"] },
+        "bios_required": { "type": "boolean" },
+        "initial_stack_pointer": { "type": ["integer", "string"] }
+      }
+    },
+
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "path"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": {
+          "enum": ["binary", "elf", "map", "symbols", "iso", "cue_bin", "dol", "xex", "cia", "nro"]
+        },
+        "format": { "type": "string" },
+        "path": { "type": "string" },
+        "extension": { "type": "string", "pattern": "^\\.[a-z0-9]+$" },
+        "endianness": { "enum": ["little", "big"] },
+        "pad_to_alignment": { "type": "integer", "minimum": 1 },
+        "pad_byte": { "type": "integer", "minimum": 0, "maximum": 255 },
+        "size_limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "min": { "type": "integer", "minimum": 0 },
+            "max": { "type": "integer", "minimum": 1 }
+          }
+        }
+      }
+    },
+
+    "constraint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "description", "check", "args", "enforced_at"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+        "description": { "type": "string", "minLength": 8 },
+        "check": {
+          "enum": ["artifact_size_multiple_of", "artifact_size_within_limits",
+                   "region_starts_at", "region_size_equals", "declared_in_gds"]
+        },
+        "args": { "type": "object" },
+        "enforced_at": { "enum": ["build", "conformance"] }
+      }
+    },
+
+    "ral": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["module", "sources"],
+      "properties": {
+        "module": { "type": "string" },
+        "sources": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "requires_capabilities": { "type": "array", "items": { "type": "string" } },
+        "provides_capabilities": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

@@ -1,0 +1,47 @@
+# MECHA Game Exception — RASCUNHO
+
+> **Status: rascunho, não aprovado.** Ver `docs/adr/0005-licenciamento.md`.
+> Não distribua nada sob esta exceção até a aprovação formal.
+
+Este arquivo é uma **exceção adicional** à GNU General Public License versão 3
+(`LICENSE`). Ele não substitui a GPLv3; ele acrescenta permissões.
+
+---
+
+## Texto proposto
+
+> **MECHA Game Exception, versão 1.0**
+>
+> Como exceção especial, os licenciantes do MECHA concedem permissão adicional para
+> **linkar** ou **combinar** o MECHA com componentes independentes e distribuir o
+> executável resultante sob os termos de sua escolha, incluindo termos proprietários,
+> desde que:
+>
+> **(a)** o código-fonte do MECHA, incluindo quaisquer modificações, permaneça disponível
+> sob os termos da GNU GPL v3 ou posterior, conforme requerido pela licença original;
+>
+> **(b)** esta exceção **não** se aplique a nenhuma porção do MECHA que seja, por si só,
+> uma biblioteca de propósito geral independente (por exemplo, uma biblioteca de terceiros
+> incorporada), a qual permanece regida por sua própria licença;
+>
+> **(c)** o executável não seja apresentado como uma versão oficial do MECHA nem use a
+> marca do projeto de forma enganosa;
+>
+> **(d)** esta exceção não se estenda a obras que incorporem o MECHA por outros meios que
+> não a linkagem ou combinação descritas acima.
+
+## Notas para o mantenedor-chefe
+
+1. **Por que existe:** sem esta exceção, todo jogo feito com MECHA herdaria GPLv3, inviável
+   para jogos comerciais independentes. É a mesma razão da *GCC Runtime Library Exception*.
+2. **Por que não LGPL puro:** LGPL permite relinkagem pelo usuário, o que é impraticável em
+   um cartucho de GBA assinado. A exceção é mais clara para o caso de uso.
+3. **Compatibilidade:** GPLv3 §7 permite exceções adicionais. A exceção não pode impor
+   restrições além das da GPLv3 sobre o código do MECHA.
+4. **Antes de publicar:** revisão jurídica. Este texto é um rascunho técnico, não parecer
+   legal.
+5. **Alternativa, se preferir simplicidade:** `LGPL-3.0-or-later` em `src/core` e
+   `src/ral/*`, `GPL-3.0-or-later` em `src/build`, `src/tool`, `schemas`.
+6. **Contribuições:** exigir DCO (`CONTRIBUTING.md` §6). A exceção é outorgada pelo
+   licenciante; todo contribuidor precisa outorgá-la também, ou a exceção não se aplica à
+   contribuição dele. Considere CLA leve para esse fim.

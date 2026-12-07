@@ -1,0 +1,149 @@
+schema: mecha.gds/1
+id: sega.genesis.vdp
+target: sega.genesis
+
+video:
+  pipeline_model: tile_sprite_scanline
+  base_resolution: { width: 320, height: 224 }
+  resolutions:
+    - { width: 320, height: 224 }
+    - { width: 256, height: 224 }
+  scanlines_per_frame: 262
+  refresh_hz: 59.9227
+  interlace: optional
+  overscan: { top: 8, bottom: 8, left: 0, right: 0 }
+  frames_max_lag: 1
+
+color:
+  model: indexed
+  palette:
+    entries: 64
+    simultaneous: 64
+    bits_per_channel: 3
+    channel_order: BGR
+    index_zero_is_transparent: true
+    palettes_selectable: 4
+  output:
+    bits_per_pixel: 4
+    dithering_available: false
+  quantization:
+    method: median_cut
+    gamma: 2.2
+
+tiles:
+  format: planar
+  bits_per_pixel: 4
+  plane_order: [0, 1, 2, 3]
+  interleaved: false
+  native_size: { width: 8, height: 8 }
+  sizes_available:
+    - { width: 8,  height: 8 }
+  flip_h: true
+  flip_v: true
+  per_tile_flags: [priority, palette_select]
+
+planes:
+  - id: background_a
+    name: "Plane A"
+    max_size: { width_tiles: 64, height_tiles: 32 }
+    scroll:
+      hscroll_per_line: true
+      vscroll_per_scanline: true
+      hscroll_native: true
+    entry_bits: 16
+    entry_layout:
+      - { field: priority,   bits: 1 }
+      - { field: palette,    bits: 2 }
+      - { field: vflip,      bits: 1 }
+      - { field: hflip,      bits: 1 }
+      - { field: tile_index, bits: 11 }
+    transform: [none, translate]
+  - id: background_b
+    name: "Plane B"
+    max_size: { width_tiles: 64, height_tiles: 32 }
+    scroll:
+      hscroll_per_line: true
+      vscroll_per_scanline: true
+      hscroll_native: true
+    entry_bits: 16
+    entry_layout:
+      - { field: priority,   bits: 1 }
+      - { field: palette,    bits: 2 }
+      - { field: vflip,      bits: 1 }
+      - { field: hflip,      bits: 1 }
+      - { field: tile_index, bits: 11 }
+    transform: [none, translate]
+  - id: window
+    name: "Window (nao rola)"
+    max_size: { width_tiles: 64, height_tiles: 32 }
+    scroll: { hscroll_per_line: false, vscroll_per_scanline: false, hscroll_native: false }
+    entry_bits: 16
+    entry_layout:
+      - { field: priority,   bits: 1 }
+      - { field: palette,    bits: 2 }
+      - { field: vflip,      bits: 1 }
+      - { field: hflip,      bits: 1 }
+      - { field: tile_index, bits: 11 }
+    transform: [none]
+    notes: "Plano sobreposto. Nao e uma terceira camada rolavel."
+
+sprites:
+  mode: hardware_oam
+  max_per_frame: 80
+  max_per_scanline: 20
+  max_pixels_per_line: 320
+  size_range:
+    min: { width: 8,  height: 8 }
+    max: { width: 32, height: 32 }
+  attributes: [x, y, tile, palette, priority, hflip, vflip, width, height, link]
+  position_encoding: { x_offset: 128, y_offset: 128, wraps: true }
+  per_line_overflow: drop
+  collision: software
+  oam_upload_cost_bytes: 640
+  notes: "O VDP avalia 20 sprites por scanline; o 21o e descartado. Limite duro de gameplay."
+
+vram:
+  size_bytes: 65536
+  addressable_bytes: 65536
+  access:
+    cpu: word_only
+    dma: true
+    alignment_bytes: 2
+  allocation: static
+  layout:
+    - { id: tile_area,        offset: 0x0000, size: 0xC000, kind: tiles }
+    - { id: sprite_table,     offset: 0xF000, size: 0x0280, kind: oam }
+    - { id: hscroll_table,    offset: 0xFC00, size: 0x0400, kind: table }
+  notes: "Layout fixo e verificado pela RAL; a VRAM nao e alocada dinamicamente."
+
+effects:
+  - hscroll_per_scanline
+  - vscroll_per_scanline
+  - window
+  - shadow_highlight
+  - interlace
+  - color_math_add
+  - color_math_sub
+  - palette_swap_per_frame
+
+absent:
+  - rotation_scaling
+  - alpha_blend
+  - priority_blend
+  - z_buffer
+  - shader_user_code
+  - framebuffer_readback
+  - more_than_2_scroll_layers
+  - mosaic
+  - perspective_correction
+  - fog
+
+limits:
+  - { id: sprites_per_line,       value: 20,   unit: sprites, hard: true }
+  - { id: sprites_per_frame,      value: 80,   unit: sprites, hard: true }
+  - { id: sprite_pixels_per_line, value: 320,  unit: pixels,  hard: true }
+  - { id: vram_bytes,             value: 65536, unit: bytes,  hard: true }
+  - { id: palette_entries,        value: 64,   unit: entries, hard: true }
+  - { id: planes_scrollable,      value: 2,    unit: layers,  hard: true }
+  - { id: scanlines_per_frame_ntsc, value: 262, unit: lines,  hard: true }
+  - { id: vdp_dma_bytes_per_frame, value: 7168, unit: bytes,  hard: false }

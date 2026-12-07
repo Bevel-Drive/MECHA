@@ -1,0 +1,142 @@
+schema: mecha.gds/1
+id: nintendo.gba.ppu
+target: nintendo.gba
+
+video:
+  pipeline_model: tile_sprite_scanline
+  base_resolution: { width: 240, height: 160 }
+  scanlines_per_frame: 228
+  refresh_hz: 59.7275
+  interlace: none
+  overscan: { top: 0, bottom: 0, left: 0, right: 0 }
+  frames_max_lag: 1
+
+color:
+  model: indexed
+  palette:
+    entries: 512
+    simultaneous: 512
+    bits_per_channel: 5
+    channel_order: BGR
+    index_zero_is_transparent: true
+    palettes_selectable: 16
+  output:
+    bits_per_pixel: 4
+    dithering_available: false
+  quantization:
+    method: median_cut
+    gamma: 2.2
+
+tiles:
+  format: chunky
+  bits_per_pixel: 4
+  native_size: { width: 8, height: 8 }
+  sizes_available:
+    - { width: 8,  height: 8 }
+    - { width: 16, height: 16 }
+    - { width: 32, height: 32 }
+    - { width: 64, height: 64 }
+  interleaved: false
+  flip_h: true
+  flip_v: true
+  per_tile_flags: [palette_select, priority]
+
+planes:
+  - id: background_0
+    name: "BG0 (texto)"
+    max_size: { width_tiles: 64, height_tiles: 64 }
+    scroll:
+      hscroll_per_line: true
+      vscroll_per_scanline: false
+      hscroll_native: true
+    entry_bits: 16
+    entry_layout:
+      - { field: tile_index, bits: 10 }
+      - { field: hflip,      bits: 1 }
+      - { field: vflip,      bits: 1 }
+      - { field: palette,    bits: 4 }
+    transform: [none, translate, rotate, scale]
+  - id: background_1
+    name: "BG1 (texto)"
+    max_size: { width_tiles: 64, height_tiles: 64 }
+    scroll: { hscroll_per_line: true, vscroll_per_scanline: false, hscroll_native: true }
+    entry_bits: 16
+    entry_layout:
+      - { field: tile_index, bits: 10 }
+      - { field: hflip,      bits: 1 }
+      - { field: vflip,      bits: 1 }
+      - { field: palette,    bits: 4 }
+    transform: [none, translate, rotate, scale]
+  - id: background_2
+    name: "BG2 (afim)"
+    max_size: { width_tiles: 128, height_tiles: 128 }
+    scroll: { hscroll_per_line: false, vscroll_per_scanline: false, hscroll_native: true }
+    entry_bits: 8
+    entry_layout:
+      - { field: tile_index, bits: 8 }
+    transform: [none, translate, rotate, scale]
+  - id: background_3
+    name: "BG3 (afim)"
+    max_size: { width_tiles: 128, height_tiles: 128 }
+    scroll: { hscroll_per_line: false, vscroll_per_scanline: false, hscroll_native: true }
+    entry_bits: 8
+    entry_layout:
+      - { field: tile_index, bits: 8 }
+    transform: [none, translate, rotate, scale]
+
+sprites:
+  mode: hardware_oam
+  max_per_frame: 128
+  max_per_scanline: 128
+  max_pixels_per_line: null
+  size_range:
+    min: { width: 8,  height: 8 }
+    max: { width: 64, height: 64 }
+  attributes: [x, y, tile, palette, priority, hflip, vflip, width, height, affine_index, mosaic, obj_mode]
+  position_encoding: { x_offset: 0, y_offset: 0, wraps: true }
+  per_line_overflow: undefined
+  collision: software
+  oam_upload_cost_bytes: 1024
+
+vram:
+  size_bytes: 98304
+  addressable_bytes: 98304
+  access:
+    cpu: byte_only
+    dma: true
+    alignment_bytes: 4
+  allocation: dynamic
+  layout:
+    - { id: tile_area_4bpp, offset: 0x00000, size: 0x10000, kind: tiles }
+    - { id: bitmap_mode_3,  offset: 0x00000, size: 0x12C00, kind: framebuffer }
+    - { id: bitmap_mode_4,  offset: 0x0A000, size: 0x12C00, kind: framebuffer }
+    - { id: bitmap_mode_5,  offset: 0x00000, size: 0x12C00, kind: framebuffer }
+
+effects:
+  - hscroll_per_scanline
+  - rotation_scaling
+  - mosaic
+  - alpha_blend
+  - color_math_add
+  - color_math_sub
+  - interlace
+
+absent:
+  - planar_tiles
+  - shader_user_code
+  - z_buffer
+  - framebuffer_readback
+  - vscroll_per_scanline
+  - more_than_2_scroll_layers
+  - perspective_correction
+  - fog
+  - palette_writes_per_scanline
+
+limits:
+  - { id: sprites_per_line,          value: 128,   unit: sprites, hard: false }
+  - { id: sprites_per_frame,         value: 128,   unit: sprites, hard: true }
+  - { id: vram_bytes,                value: 98304, unit: bytes,   hard: true }
+  - { id: palette_entries,           value: 512,   unit: entries, hard: true }
+  - { id: tile_4bpp_bytes,           value: 32,    unit: bytes,   hard: true }
+  - { id: scanlines_per_frame_ntsc,  value: 228,   unit: lines,   hard: true }
+  - { id: bg_modes_max_text_layers,  value: 4,     unit: layers,  hard: true }
