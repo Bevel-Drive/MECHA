@@ -6,11 +6,14 @@
 Estados: `draft` → `validated` → `bootable` → `playable` → `certified`
 (definição em `docs/02-arquitetura.md` §6).
 
-| Alvo | CPU | `pipeline_model` | `.ads` | `.gds` | RAL | Conformidade | Estado |
+| Alvo | CPU | `pipeline_model` | `.ads` | `.gds` | Sonda ABI | RAL | Estado |
 |---|---|---|---|---|---|---|---|
-| `mecha.host` | x86-64 / ARM64 | `rasterizer_programmable` | ✅ | ✅ | ❌ | — | `validated` |
-| `nintendo.gba` | ARM7TDMI | `tile_sprite_scanline` | ✅ | ✅ | ❌ | — | `validated` |
-| `sega.genesis` | 68000 + Z80 | `tile_sprite_scanline` | ✅ | ✅ | ❌ | — | `validated` |
+| `mecha.host` | x86-64 / ARM64 | `rasterizer_programmable` | ✅ | ✅ | ✅ 17/17 | ❌ | `validated` |
+| `nintendo.gba` | ARM7TDMI | `tile_sprite_scanline` | ✅ | ✅ | ⚠️ compila, não roda | ❌ | `validated` |
+| `sega.genesis` | 68000 + Z80 | `tile_sprite_scanline` | ✅ | ✅ | ⚠️ escrito, não compilado | ❌ | `validated` |
+
+**Sonda de ABI** é o único critério que separa `validated` de `bootable` de forma honesta:
+sem ela, um `.ads` é uma promessa não verificada (`docs/specs/abi-probe.md`).
 
 ## Backlog de alvos (não criados)
 

@@ -59,6 +59,33 @@ def _json_path(parts) -> str:
     return out.lstrip(".")
 
 
+def check_capability_vocabulary() -> list[str]:
+    """Valida schemas/capability-vocabulary.json (docs/adr/0006)."""
+    path = ROOT / "schemas" / "capability-vocabulary.json"
+    try:
+        vocabulary = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        return [f"{path}: {exc}"]
+
+    errors: list[str] = []
+    ids = [c.get("id", "") for c in vocabulary.get("capabilities", [])]
+    duplicated = {i for i in ids if ids.count(i) > 1}
+    if duplicated:
+        errors.append(f"{path}: capabilities duplicadas: {sorted(duplicated)}")
+
+    allowed = {"video", "audio", "input", "runtime", "storage", "math", "host"}
+    for capability in vocabulary.get("capabilities", []):
+        domain = capability["id"].split(".")[0]
+        if domain not in allowed:
+            errors.append(f"{path}: dominio invalido '{domain}' em {capability['id']}")
+        if not capability.get("test"):
+            errors.append(f"{path}: {capability['id']} sem teste de conformidade")
+
+    if not errors:
+        print(f"[ OK ] schemas/capability-vocabulary.json ({len(ids)} capabilities)")
+    return errors
+
+
 def main(argv: list[str]) -> int:
     roots = [Path(a) for a in argv[1:]] or [ROOT / "targets"]
     files: list[Path] = []
@@ -75,6 +102,11 @@ def main(argv: list[str]) -> int:
         print("nenhum .ads/.gds encontrado", file=sys.stderr)
         return 1
 
+    vocabulary_failures = check_capability_vocabulary()
+    if vocabulary_failures:
+        for err in vocabulary_failures:
+            print(f"[FAIL] {err}")
+
     failures = 0
     for path in files:
         errors = validate_file(path)
@@ -87,7 +119,7 @@ def main(argv: list[str]) -> int:
             print(f"[ OK ] {label}")
 
     print(f"\n{len(files) - failures}/{len(files)} arquivos validos")
-    return 1 if failures else 0
+    return 1 if (failures or vocabulary_failures) else 0
 
 
 if __name__ == "__main__":

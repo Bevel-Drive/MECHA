@@ -9,12 +9,14 @@ Cursor, ou humano). Violação = PR rejeitado sem revisão de código.
 
 | Ordem | Arquivo | Por quê |
 |---|---|---|
+| 0 | `docs/INDEX.md` | mapa de leitura e **estado real** de implementação |
 | 1 | `docs/01-auditoria-de-viabilidade.md` | o que é e o que **não é** viável |
 | 2 | `docs/02-arquitetura.md` | camadas e direção de dependência |
 | 3 | `docs/03-glossario.md` | vocabulário normativo |
 | 4 | `docs/conventions/naming.md` | nomes são verificados por CI |
 | 5 | `docs/conventions/ai-workflow.md` | as 5 travas |
-| 6 | a spec da área que vai tocar (`docs/specs/*`) | o contrato |
+| 6 | `docs/04-como-a-estrutura-foi-definida.md` | por que cada decisão existe |
+| 7 | a spec da área que vai tocar (`docs/specs/*`) | o contrato |
 
 Se a tarefa não tem spec autorizadora, **pare** e peça uma. Não invente contrato.
 
@@ -119,9 +121,9 @@ entregar 900 linhas não auditáveis.
 ## 9. Verificação mínima antes de dizer "pronto"
 
 ```sh
-python3 tools/validate.py          # schemas (bootstrap; será `mecha validate`)
-zig build test                     # unit host
-zig build conform -- --target host # conformidade nivel 1
+python3 tools/validate.py                    # schemas + vocabulario de capabilities
+cc -std=c99 -pedantic -Werror ... tests/unit/mecha_abi_contract.c   # contrato MSL
+python3 tools/conform_compare.py <report.bin> <expected.json>       # sonda de ABI
 ```
 
 Se não rodou, diga "não verificado". Nunca afirme que passou sem rodar.

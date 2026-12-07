@@ -28,8 +28,30 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `targets/{host,gba}/generated/mecha_caps.h` — exemplo da saída do gerador.
 - `tests/unit/mecha_abi_contract.c` — contrato MSL; compila em host e em
   `thumb-freestanding-eabi` sem `#ifdef`.
+- `docs/INDEX.md` — mapa de leitura por papel + **estado honesto de implementacao**
+  (o que existe, o que e bootstrap, o que e planejado).
+- `docs/04-como-a-estrutura-foi-definida.md` — linhagem pergunta → evidencia → decisao →
+  artefato; as 3 reversoes de opiniao; as 7 questoes ainda abertas.
+- `docs/specs/abi-probe.md` — spec da sonda de ABI: relatorio de 40 bytes, transporte por
+  alvo, formato do `expected.json`, o que prova e o que **nao** prova.
+- `docs/specs/abi-m68k-bare.md` — ABI binaria declarada do Genesis, com nivel de confianca
+  por afirmacao (✅ confirmado / 🧪 provisorio / ❓ desconhecido).
+- `schemas/capability-vocabulary.json` — vocabulario fechado, 23 capabilities, cada uma com
+  teste de conformidade obrigatorio (torna o ADR 0006 executavel).
+- `tests/conformance/common/mecha_abi_probe.{h,c}` + `mecha_abi_probe_extern.c` — sonda
+  portatil; compila em host e em `thumb-freestanding-eabi`.
+- `tests/conformance/host/abi_probe_host.c`, `targets/genesis/conform/abi_probe.c`,
+  `targets/{host,genesis}/conform/expected.json`.
+- `tools/conform_compare.py` — compara relatorio binario com `expected.json`, deduz a
+  endianness pelo magic (o relatorio nao pode depender do campo que ele mede).
+- `docs/conventions/ai-failure-library.md` — 6 falhas reais do proprio repositorio, com a
+  regra que impede a repeticao.
+- `prompts/calibration/` — bateria de tarefas com resposta correta conhecida; C-001 mede se
+  o prompt impede a IA de inventar hardware.
 
 ### Alterado
+- `tools/validate.py` passa a validar também o vocabulário de capabilities (ids duplicados,
+  domínio inválido, capability sem teste).
 - `toolchain.source_abi` passa a ser obrigatório no schema `mecha.ads/1` (campo novo;
   os três alvos do repositório foram atualizados). `toolchain.abi` agora documenta
   explicitamente que é a ABI **binária**.

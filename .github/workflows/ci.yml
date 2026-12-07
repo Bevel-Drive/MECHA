@@ -46,6 +46,43 @@ jobs:
             echo "::error::o contrato MSL nao pode ter #ifdef"; exit 1
           fi
 
+  conform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Vocabulario de capabilities
+        run: |
+          python -m pip install --quiet pyyaml jsonschema
+          python3 tools/validate.py
+      - name: Compilar sonda de ABI (host)
+        run: |
+          mkdir -p build/host/conform
+          cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
+             -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
+             tests/conformance/common/mecha_abi_probe.c \
+             tests/conformance/common/mecha_abi_probe_extern.c \
+             tests/conformance/host/abi_probe_host.c \
+             -o build/host/conform/abi_probe_host
+      - name: Rodar sonda e comparar com expected.json
+        run: |
+          ./build/host/conform/abi_probe_host build/host/conform/abi_report.bin
+          python3 tools/conform_compare.py build/host/conform/abi_report.bin \
+                                            targets/host/conform/expected.json
+      - name: A sonda precisa FALHAR quando o expected for adulterado
+        run: |
+          python3 -c "import json;d=json.load(open('targets/host/conform/expected.json'));d['fields']['int_bytes']=2;json.dump(d,open('/tmp/bad.json','w'))"
+          if python3 tools/conform_compare.py build/host/conform/abi_report.bin /tmp/bad.json; then
+            echo "::error::a sonda passou com expected adulterado — teste tautologico"; exit 1
+          fi
+
+      - name: Sonda portatil compila em ARM freestanding
+        run: |
+          zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
+             -Isrc/core/include -Itargets/gba/generated -Itests/conformance/common \
+             -c tests/conformance/common/mecha_abi_probe.c -o /tmp/probe_gba.o
+
   naming:
     runs-on: ubuntu-latest
     steps:

@@ -16,9 +16,11 @@ MECHA/
 ├── build.zig / build.zig.zon
 │
 ├── docs/
+│   ├── INDEX.md                      mapa de leitura + estado de implementacao
 │   ├── 01-auditoria-de-viabilidade.md
 │   ├── 02-arquitetura.md
 │   ├── 03-glossario.md
+│   ├── 04-como-a-estrutura-foi-definida.md    linhagem evidencia -> decisao
 │   ├── adr/                      decisões imutáveis
 │   ├── specs/                    contratos normativos (ads, gds, api, conformidade)
 │   ├── conventions/              naming, estilos, layout, workflow de IA
@@ -27,7 +29,7 @@ MECHA/
 ├── schemas/
 │   ├── mecha-ads-1.schema.json
 │   ├── mecha-gds-1.schema.json
-│   └── capability-vocabulary.json    vocabulário fechado de capabilities
+│   └── capability-vocabulary.json    vocabulario fechado de capabilities (23)
 │
 ├── src/
 │   ├── core/                     C99 portátil. Nenhum include de plataforma.
@@ -44,15 +46,19 @@ MECHA/
 │   └── genesis/{mecha.ads, mecha.gds, ral/, conform/}
 │
 ├── tools/
-│   ├── toolchains/registry.zig   famílias de toolchain conhecidas
+│   ├── validate.py               bootstrap: .ads/.gds + vocabulario de capabilities
+│   ├── conform_compare.py        compara relatorio da sonda de ABI com expected.json
+│   ├── toolchains/registry.zig   familias de toolchain conhecidas
 │   ├── lint-names/               verifica docs/conventions/naming.md
-│   ├── lint-symbols/             verifica símbolos inventados
-│   ├── lint-layers/              verifica direção de dependências
-│   └── migration/                migração de schema
+│   ├── lint-symbols/             verifica simbolos inventados
+│   ├── lint-layers/              verifica direcao de dependencias
+│   ├── lint-refs/                verifica caminhos citados que nao existem
+│   └── migration/                migracao de schema
 │
 ├── tests/
-│   ├── unit/                     host, sem hardware
-│   └── conformance/<target>/     roda no alvo/emulador
+│   ├── unit/                     host, sem hardware (mecha_abi_contract.c)
+│   ├── conformance/common/       sonda de ABI portatil (compila em qualquer alvo)
+│   └── conformance/<target>/     transporte da sonda, roda no alvo/emulador
 │
 ├── prompts/                      prompts de sistema e templates de tarefa
 └── .github/workflows/            CI (matriz de alvos)

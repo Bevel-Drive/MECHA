@@ -96,9 +96,9 @@ menor, e `MECHA_ABI_STATIC_ASSERT(offsetof(t, campo) == N, ...)` para cada campo
 ### R8 — Struct por valor só até 8 bytes
 Passar struct por valor entre módulos tem ABI diferente em cada alvo (m68k: na stack; ARM:
 em registradores). Acima de 8 bytes, **sempre** por ponteiro `const T *`.
-Structs de comando (`mecha_sprite_cmd`, `mecha_audio_cmd`) violam isso por design e são
-marcadas `MECHA_ABI_BY_VALUE_MAX_8` — o build rejeita usá-las acima de 8 bytes em alvos
-`abi.strict`.
+Por isso `mecha_sprite_cmd` (20 bytes no host) e `mecha_audio_cmd` são **sempre** passadas
+por ponteiro `const T *` na RAL. O build rejeita qualquer função pública que receba
+struct acima de 8 bytes por valor.
 
 ### R9 — Nenhum varargs no core
 `mecha_log(fmt, ...)` não existe. Existe `mecha_debug_write(const char *text, uint16_t len)`.

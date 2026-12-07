@@ -13,8 +13,13 @@ codegen a toolchains consagradas, e exige que toda promessa de hardware seja pro
 
 ## O que já existe neste repositório
 
+**Comece por [`docs/INDEX.md`](docs/INDEX.md)** — mapa de leitura por papel e estado
+honesto de implementação.
+
 | | |
 |---|---|
+| **Índice / mapa de leitura** | [`docs/INDEX.md`](docs/INDEX.md) |
+| **Como a estrutura foi definida** | [`docs/04-como-a-estrutura-foi-definida.md`](docs/04-como-a-estrutura-foi-definida.md) |
 | Auditoria de viabilidade | [`docs/01-auditoria-de-viabilidade.md`](docs/01-auditoria-de-viabilidade.md) |
 | Arquitetura em camadas | [`docs/02-arquitetura.md`](docs/02-arquitetura.md) |
 | Glossário normativo | [`docs/03-glossario.md`](docs/03-glossario.md) |
@@ -23,8 +28,10 @@ codegen a toolchains consagradas, e exige que toda promessa de hardware seja pro
 | Spec da API portátil | [`docs/specs/portable-api.md`](docs/specs/portable-api.md) |
 | Spec da conformidade | [`docs/specs/conformance.md`](docs/specs/conformance.md) |
 | Spec da ABI (`mecha.abi/1`) | [`docs/specs/abi-spec.md`](docs/specs/abi-spec.md) |
+| Sonda de ABI (prova executável) | [`docs/specs/abi-probe.md`](docs/specs/abi-probe.md) |
+| ABI declarada do Genesis | [`docs/specs/abi-m68k-bare.md`](docs/specs/abi-m68k-bare.md) |
 | Spec do `ToolchainPlan` | [`docs/specs/build-plan.md`](docs/specs/build-plan.md) |
-| Schemas JSON | [`schemas/`](schemas) |
+| Schemas JSON + vocabulário de capabilities | [`schemas/`](schemas) |
 | Alvos de exemplo | [`targets/`](targets) — host, GBA, Genesis |
 | Decisões (ADRs) | [`docs/adr/`](docs/adr) |
 | Regras de código | [`docs/conventions/`](docs/conventions) |
@@ -34,9 +41,24 @@ codegen a toolchains consagradas, e exige que toda promessa de hardware seja pro
 ## Começando
 
 ```sh
-# validar todos os .ads/.gds contra os schemas
 python3 -m pip install pyyaml jsonschema
+
+# 1. validar todos os .ads/.gds + o vocabulario de capabilities
 python3 tools/validate.py
+
+# 2. contrato da ABI de fonte (MSL), no host
+cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
+   -Isrc/core/include -Itargets/host/generated \
+   tests/unit/mecha_abi_contract.c -o /tmp/abi && /tmp/abi
+
+# 3. sonda de ABI + conformidade
+mkdir -p build/host/conform
+cc -std=c99 -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
+   tests/conformance/common/*.c tests/conformance/host/abi_probe_host.c \
+   -o build/host/conform/abi_probe_host
+./build/host/conform/abi_probe_host build/host/conform/abi_report.bin
+python3 tools/conform_compare.py build/host/conform/abi_report.bin \
+                                  targets/host/conform/expected.json
 ```
 
 ```

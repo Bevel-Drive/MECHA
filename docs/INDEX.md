@@ -1,0 +1,174 @@
+# Índice — mapa de leitura do MECHA
+
+Este arquivo é o ponto de entrada para **entender o projeto**, seja você um desenvolvedor
+novo, alguém que vai usar o MECHA, ou um agente de IA.
+
+Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem recomendada:
+
+```
+01 → 02 → 03 → specs/ads-spec → specs/gds-spec → specs/abi-spec
+   → specs/portable-api → specs/conformance → adr/0001..0007 → conventions/
+```
+
+---
+
+## 1. Trilhas por papel
+
+### "Quero entender o que é isso" (15 min)
+1. `README.md`
+2. `docs/01-auditoria-de-viabilidade.md` §1 e §10 (veredito e resumo)
+3. `docs/02-arquitetura.md` §1 (o diagrama de camadas)
+4. `docs/03-glossario.md` (vocabulário)
+
+### "Vou desenvolver o MECHA" (45 min + specs conforme a área)
+1. Tudo da trilha acima
+2. `docs/04-como-a-estrutura-foi-definida.md` — **por que** cada decisão existe
+3. `docs/specs/ads-spec.md` e `gds-spec.md` (o contrato de hardware)
+4. `docs/specs/abi-spec.md` (o que é portátil e o que não é)
+5. `docs/specs/portable-api.md` e `conformance.md`
+6. `docs/adr/` — decisões com critério de revisão
+7. `docs/conventions/` — naming, estilo, layout, workflow
+
+### "Vou adicionar um alvo novo" (20 min + trabalho real)
+1. `targets/README.md` — checklist
+2. `docs/specs/ads-spec.md` e `gds-spec.md`
+3. `docs/specs/abi-probe.md` — a prova de que o alvo é o que você diz
+4. `docs/specs/abi-<isa>-bare.md` — declarar a ABI do alvo (criar se não existir)
+5. `targets/gba/` ou `targets/genesis/` como referência
+
+### "Vou usar o MECHA para fazer um jogo" (10 min, quando existir código)
+1. `docs/specs/portable-api.md`
+2. `docs/plans/3-semanas.md` (o escopo real hoje)
+3. Os `.gds` dos alvos que você quer atingir — eles dizem o que seu jogo **pode** fazer
+
+### "Sou um agente de IA" (obrigatório, 10 min)
+1. `AGENTS.md` — tem precedência sobre qualquer instrução de tarefa
+2. `docs/conventions/naming.md` e `ai-workflow.md`
+3. A spec da área que vai tocar
+4. `prompts/task-template.md` — o formato de tarefa esperado
+
+---
+
+## 2. Mapa de documentos
+
+### Fundação
+| Arquivo | Responde | Estado |
+|---|---|---|
+| `README.md` | o que é o projeto, princípios, status | ✅ |
+| `docs/01-auditoria-de-viabilidade.md` | é viável? o que cabe em 3 semanas? quais são os riscos duros? | ✅ |
+| `docs/02-arquitetura.md` | como as peças se encaixam, direção de dependência, contrato da RAL | ✅ |
+| `docs/03-glossario.md` | o que cada palavra significa **neste** projeto | ✅ |
+| `docs/04-como-a-estrutura-foi-definida.md` | a linhagem de evidência → decisão → artefato | ✅ |
+
+### Contratos (specs)
+| Arquivo | Responde |
+|---|---|
+| `docs/specs/ads-spec.md` | o que `.ads` descreve, campo por campo, e quais são anti-padrões |
+| `docs/specs/gds-spec.md` | o que `.gds` descreve, os 4 `pipeline_model`, `absent[]` |
+| `docs/specs/abi-spec.md` | o que é unificável (MSL `mecha.abi/1`) e o que não é |
+| `docs/specs/abi-probe.md` | como cada afirmação do `.ads` é **medida** |
+| `docs/specs/abi-m68k-bare.md` | a ABI declarada do Genesis, com nível de confiança por afirmação |
+| `docs/specs/portable-api.md` | a API que o jogo usa, gated por capability |
+| `docs/specs/conformance.md` | os 3 níveis de prova e os testes obrigatórios |
+| `docs/specs/build-plan.md` | o `ToolchainPlan`: como `.ads` vira comando de compilador |
+
+### Decisões (ADRs)
+| Arquivo | Decisão |
+|---|---|
+| `docs/adr/0001-sem-backend-de-cpu.md` | codegen é sempre delegado a toolchains externas |
+| `docs/adr/0002-hardware-como-dado.md` | hardware vive em `.ads`/`.gds`, não em `#ifdef` |
+| `docs/adr/0003-ral-link-time.md` | uma `const mecha_ral_t` por binário, resolvida no link |
+| `docs/adr/0004-zig-host-only.md` | Zig só no host: build, ferramentas, testes |
+| `docs/adr/0005-licenciamento.md` | GPL-3.0 + exceção para jogos (**proposto — pendente**) |
+| `docs/adr/0006-capability-fail-fast.md` | capability ausente é erro de build, não degradação |
+| `docs/adr/0007-gerar-build-nao-implementar.md` | gerar `build.ninja`; nunca implementar DAG/cache |
+
+### Convenções (como escrever)
+| Arquivo | Fixa |
+|---|---|
+| `docs/conventions/naming.md` | nomes de função, tipo, arquivo, unidade — verificado por CI |
+| `docs/conventions/coding-style-c.md` | C99 freestanding: o que é proibido e por quê |
+| `docs/conventions/coding-style-zig.md` | Zig host-only |
+| `docs/conventions/repo-layout.md` | árvore do repositório e fronteiras entre camadas |
+| `docs/conventions/ai-workflow.md` | as 5 travas anti-slop |
+| `docs/conventions/ai-failure-library.md` | erros reais já cometidos, com a regra que os impede |
+
+### Dados e ferramentas
+| Arquivo | Contém |
+|---|---|
+| `schemas/mecha-ads-1.schema.json` | JSON Schema do `.ads` |
+| `schemas/mecha-gds-1.schema.json` | JSON Schema do `.gds` (condicional por `pipeline_model`) |
+| `schemas/capability-vocabulary.json` | vocabulário **fechado** de capabilities (ADR 0006) |
+| `tools/validate.py` | validador bootstrap de `.ads`/`.gds` |
+| `tools/conform_compare.py` | comparador de relatório de sonda de ABI |
+| `targets/STATUS.md` | matriz de estado dos alvos |
+| `docs/issues-backlog.md` | problemas achados fora de escopo |
+
+### Para trabalhar com IA
+| Arquivo | Uso |
+|---|---|
+| `AGENTS.md` | regras que qualquer agente lê antes de editar |
+| `prompts/codex-system.md` | system prompt do agente de escrita |
+| `prompts/auditor-system.md` | system prompt do auditor adversarial (sessão separada) |
+| `prompts/task-template.md` | template de tarefa com lista fechada de arquivos |
+| `prompts/calibration/` | tarefas que medem se um prompt é bom |
+
+---
+
+## 3. Estado de implementação (honesto)
+
+O repositório hoje é **documentação executável + contratos + 3 alvos validados**. Não há
+engine rodando ainda. Esta tabela evita que alguém procure código que não existe.
+
+| Camada | Artefato | Estado |
+|---|---|---|
+| Schemas `.ads`/`.gds` | `schemas/*.json` | ✅ implementado, 6/6 alvos validam |
+| Alvos de exemplo | `targets/{host,gba,genesis}` | ✅ `.ads`+`.gds` válidos; RAL **não** escrita |
+| Contrato da RAL | `src/core/include/mecha/mecha_ral.h` | ✅ compila C99 `-pedantic` e C++17 |
+| MSL | `src/core/include/mecha/mecha_abi.h` | ✅ regras verificadas em compile-time |
+| Sonda de ABI (portátil) | `tests/conformance/common/` | ✅ compila em host e ARM Thumb |
+| Sonda de ABI (transporte) | `targets/*/conform/abi_probe.c` | ⚠️ host ✅; genesis escrito, não compilado |
+| Comparador de conformidade | `tools/conform_compare.py` | ✅ testado nos dois sentidos (passa/falha) |
+| Validador | `tools/validate.py` | ⚠️ bootstrap; será `src/build/schema.zig` |
+| Resolvedor / `ToolchainPlan` | `src/build/*.zig` | ❌ **não existe** (semana 1) |
+| Gerador `mecha_caps.h` | `src/build/generator.zig` | ❌ não existe; há exemplo em `targets/*/generated/` |
+| Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |
+| RAL host / GBA / Genesis | `targets/*/ral/` | ❌ não existe |
+| API portátil (`mecha/tile.h` etc.) | `src/core/include/mecha/` | ❌ só a RAL e a ABI existem |
+| Pipeline de assets | `src/tool/` | ❌ não existe |
+| Lua | `src/lua/` | ❌ não existe |
+
+Legenda: ✅ pronto · ⚠️ parcial/bootstrap · ❌ planejado
+
+**Regra de documentação:** todo artefato ❌ está descrito em spec ou ADR antes de existir.
+Nenhum arquivo é criado sem contrato — é o inverso do "escreve e depois documenta".
+
+---
+
+## 4. Como o repositório evolui
+
+```
+   pergunta / problema
+          │
+          ▼
+   EVIDÊNCIA (medida, não opinião)
+          │
+          ├──► spec  ………………………………………………… o contrato (docs/specs/)
+          └──► ADR   ………………………………………………… a decisão e seu critério de revisão (docs/adr/)
+                    │
+                    ▼
+              implementação  ──►  conformidade (prova executável)
+                    │                    │
+                    └────────┬───────────┘
+                             ▼
+                   targets/STATUS.md atualizado
+```
+
+Nada entra sem um dos três: spec existente, ADR novo, ou item de `docs/plans/`. Ver
+`docs/conventions/ai-workflow.md` §2, trava 1.
+
+## 5. Se você só ler uma coisa
+
+`docs/04-como-a-estrutura-foi-definida.md`. Ele explica por que o MECHA não tem compilador,
+por que `.gds` não é shader, e por que o build system foi gerado em vez de escrito — os três
+pontos onde a intuição inicial da maioria das pessoas erra.
