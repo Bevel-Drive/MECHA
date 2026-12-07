@@ -144,7 +144,8 @@ memory:
 toolchain:
   family: gcc                    # gcc | clang | cc65 | sdcc | wla-dx | llvm-mos | 816-tcc
   target_triple: m68k-elf
-  abi: mecha.m68k.bare           # ABI própria declarada, não inventada em silêncio
+  abi: mecha.m68k.bare.big_endian  # ABI BINÁRIA: fato da toolchain, verificado (não definido)
+  source_abi: mecha.abi/1          # perfil MSL aplicado pelo build (docs/specs/abi-spec.md)
   assembler: gas                 # gas | ca65 | wla | nasm | nasm-like
   linker: gnu-ld
   c_standard: c99                # obrigatório c99; c11+ só se o alvo suportar
@@ -162,9 +163,11 @@ toolchain:
 
 **Regras:**
 1. `family` deve existir em `tools/toolchains/registry.zig`. Família nova = ADR.
-2. `abi` deve ser uma das ABI registradas (`docs/specs/abi.md`). Se o alvo não tem ABI
-   documentada (caso do 68000 bare-metal do Genesis), o `.ads` **declara** a ABI usada e a
-   conformidade a verifica.
+2. `abi` é a ABI **binária** do alvo: um fato da toolchain que o MECHA apenas declara e a
+   sonda de ABI verifica. O MECHA **não define** ABI binária — ver ADR 0001.
+   `source_abi` é o perfil **MSL** (`docs/specs/abi-spec.md`), que o build aplica e o
+   conformidade verifica por asserção estática. Os dois são conceitos distintos:
+   `abi` muda por alvo; `source_abi` é o mesmo em todos os alvos (`mecha.abi/1`).
 3. `flags` são *defaults*; `mecha-build` pode acrescentar, **nunca** remover.
 4. `toolchain_version_pin` é obrigatório para alvos `certified` (reprodutibilidade).
 

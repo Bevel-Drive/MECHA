@@ -124,6 +124,7 @@ toolchain:
   family: gcc
   target_triple: arm-none-eabi
   abi: mecha.arm.bare.eabi
+  source_abi: mecha.abi/1
   assembler: gas
   linker: ld
   c_standard: c99

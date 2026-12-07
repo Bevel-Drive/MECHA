@@ -67,6 +67,7 @@ toolchain:
   family: clang
   target_triple: aarch64-apple-darwin
   abi: mecha.host.sysv
+  source_abi: mecha.abi/1
   assembler: gas
   linker: ld
   c_standard: c99

@@ -22,6 +22,8 @@ codegen a toolchains consagradas, e exige que toda promessa de hardware seja pro
 | Spec do `.gds` | [`docs/specs/gds-spec.md`](docs/specs/gds-spec.md) |
 | Spec da API portátil | [`docs/specs/portable-api.md`](docs/specs/portable-api.md) |
 | Spec da conformidade | [`docs/specs/conformance.md`](docs/specs/conformance.md) |
+| Spec da ABI (`mecha.abi/1`) | [`docs/specs/abi-spec.md`](docs/specs/abi-spec.md) |
+| Spec do `ToolchainPlan` | [`docs/specs/build-plan.md`](docs/specs/build-plan.md) |
 | Schemas JSON | [`schemas/`](schemas) |
 | Alvos de exemplo | [`targets/`](targets) — host, GBA, Genesis |
 | Decisões (ADRs) | [`docs/adr/`](docs/adr) |

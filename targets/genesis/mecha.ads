@@ -129,6 +129,7 @@ toolchain:
   family: gcc
   target_triple: m68k-elf
   abi: mecha.m68k.bare.big_endian
+  source_abi: mecha.abi/1
   assembler: gas
   linker: ld
   c_standard: c99

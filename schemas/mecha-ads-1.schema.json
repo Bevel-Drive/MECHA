@@ -213,7 +213,7 @@
     "toolchain": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["family", "target_triple", "abi", "linker", "c_standard",
+      "required": ["family", "target_triple", "abi", "source_abi", "linker", "c_standard",
                    "freestanding", "flags", "linker_script", "startup_source"],
       "properties": {
         "family": {
@@ -221,7 +221,9 @@
         },
         "target_triple": { "type": "string", "minLength": 3 },
         "abi": { "type": "string", "pattern": "^mecha\\.[a-z0-9_.]+$",
-                 "description": "ABI declarada pelo alvo; verificada pela conformidade" },
+                 "description": "ABI BINARIA do alvo (fato da toolchain, verificado pela sonda de ABI)" },
+        "source_abi": { "type": "string", "pattern": "^mecha\\.abi/[0-9]+$",
+                        "description": "Perfil MSL aplicado pelo build (docs/specs/abi-spec.md)" },
         "assembler": { "enum": ["gas", "ca65", "wla", "nasm", "integrated"] },
         "linker": { "type": "string" },
         "c_standard": { "const": "c99" },

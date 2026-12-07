@@ -7,7 +7,7 @@ L6  jogo              targets/<t>/games/*.c            escrito pelo usuário
 L5  scripting         mecha-lua            opcional   capability: host.scripting.lua
 L4  api portátil      mecha-core           C99 puro   capability-gated
 L3  ral               mecha-ral-<target>   asm + C    por alvo
-L2  build             mecha-build (Zig)    host       .ads/.gds → ToolchainPlan
+L2  build             mecha-build (Zig)    host       .ads/.gds → ToolchainPlan → build.ninja
 L1  dados             schemas/*.json       host       contrato de hardware
 L0  toolchains        externas             host       gcc/llvm/cc65/sdcc/wla
 ```
@@ -21,7 +21,7 @@ L0  toolchains        externas             host       gcc/llvm/cc65/sdcc/wla
 |---|---|---|---|
 | `mecha-core` | C99 | matemática, ECS, cena, render commands, input abstrato, áudio abstrato | I/O, `malloc`, `stdio`, `time.h`, syscalls |
 | `mecha-ral-<t>` | C99 + asm | init de HW, DMA, VRAM, IRQ, timer, input, áudio | lógica de jogo, alocação dinâmica |
-| `mecha-build` | Zig | validar `.ads`/`.gds`, resolver toolchain, invocar, empacotar, medir | gerar código de máquina |
+| `mecha-build` | Zig | validar `.ads`/`.gds`, resolver `ToolchainPlan`, emitir `build.ninja`, empacotar | gerar código de máquina, implementar DAG/cache (ADR 0007) |
 | `mecha-tool` | Zig | assets, atlas, quantização, dump de debug | rodar em alvo |
 | `mecha-lua` | C + Lua 5.4 | bindings de gameplay, hot-reload no host | existir em 8/16 bits |
 

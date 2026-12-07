@@ -25,6 +25,27 @@ jobs:
           printf '#include "mecha/mecha_ral.h"\nint main(void){return 0;}\n' > /tmp/hdr.c
           cc -std=c99 -pedantic -Wall -Wextra -Werror -Isrc/core/include -c /tmp/hdr.c -o /tmp/hdr.o
 
+  abi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Contrato MSL no host
+        run: |
+          cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
+             -Isrc/core/include -Itargets/host/generated \
+             tests/unit/mecha_abi_contract.c -o /tmp/abi_host
+          /tmp/abi_host
+      - name: Contrato MSL em alvo ARM freestanding (prova de portabilidade)
+        run: |
+          zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
+             -Isrc/core/include -Itargets/gba/generated \
+             -c tests/unit/mecha_abi_contract.c -o /tmp/abi_gba.o
+      - name: Nenhum ifdef de plataforma no contrato
+        run: |
+          if grep -nE '#\s*if(n?def)?\s' tests/unit/mecha_abi_contract.c; then
+            echo "::error::o contrato MSL nao pode ter #ifdef"; exit 1
+          fi
+
   naming:
     runs-on: ubuntu-latest
     steps:
