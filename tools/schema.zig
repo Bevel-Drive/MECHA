@@ -6,8 +6,9 @@
 //! substitui o modelo. Ver docs/adr/0008-formatos-e-stack-fechada.md.
 
 const std = @import("std");
-const model = @import("model");
-const emit_schema = @import("emit/schema.zig");
+const mecha = @import("mecha_build");
+const model = mecha.model;
+const emit_schema = mecha.schema;
 
 const documents = [_]struct {
     path: []const u8,

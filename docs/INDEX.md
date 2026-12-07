@@ -101,6 +101,7 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `tools/validate.zig` | CLI: valida todos os alvos do repositorio |
 | `tools/conform_compare.zig` | comparador de relatorio de sonda de ABI |
 | `tools/schema.zig` + `src/build/emit/schema.zig` | emite JSON Schema a partir do modelo, para editores |
+| `tools/plan.zig` + `src/build/resolver.zig` | resolve alvo em `ToolchainPlan` (ZON) |
 | `targets/STATUS.md` | matriz de estado dos alvos |
 | `docs/issues-backlog.md` | problemas achados fora de escopo |
 
@@ -131,8 +132,8 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 | Comparador de conformidade | `tools/conform_compare.zig` | ✅ testado nos dois sentidos (passa/falha) |
 | Validador | `tools/validate.zig` + `src/build/model.zig` | ✅ implementado em Zig |
 | Emissor de JSON Schema | `src/build/emit/schema.zig` | ✅ `zig build schema`, deterministico |
-| Resolvedor / `ToolchainPlan` | `src/build/*.zig` | ❌ **não existe** (semana 1) |
-| Gerador `mecha_caps.h` | `src/build/generator.zig` | ❌ não existe; há exemplo em `targets/*/generated/` |
+| Resolvedor + `ToolchainPlan` | `src/build/resolver.zig`, `plan.zig` | ✅ `zig build plan`, deterministico, 6 testes |
+| Gerador `mecha_caps.h` | `src/build/emit/caps.zig` | ❌ não existe; há exemplo em `targets/*/generated/` |
 | Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |
 | RAL host / GBA / Genesis | `targets/*/ral/` | ❌ não existe |
 | API portátil (`mecha/tile.h` etc.) | `src/core/include/mecha/` | ❌ só a RAL e a ABI existem |

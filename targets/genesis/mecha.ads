@@ -191,7 +191,7 @@
         .requires_capabilities = .{ "video.planes >= 2", "video.sprites_per_line >= 20", "audio.psg" },
         .provides_capabilities = .{
             "runtime.vblank_irq", "runtime.hblank_irq", "runtime.dma",
-            "video.shadow_highlight", "audio.ym2612",
+            "video.shadow_highlight", "audio.ym2612", "audio.psg",
         },
     },
 }

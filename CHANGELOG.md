@@ -50,6 +50,13 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- `src/build/plan.zig` + `src/build/resolver.zig` + `tools/plan.zig` — `zig build plan
+  -Dtarget-id=<id> [-Dprofile=...]` resolve `.ads`+`.gds` em `ToolchainPlan` e imprime ZON.
+  Resolver e funcao pura (sem filesystem/PATH/glob); 4 invariantes verificadas antes de
+  emitir; `caps_hash` FNV-1a deterministico. 6 testes.
+- `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
+  pertenca a dois modulos.
+
 - `src/build/emit/schema.zig` + `tools/schema.zig` — `zig build schema` emite JSON Schema
   a partir do modelo Zig, em `build/schema/` (ignorado pelo git). Devolve o autocomplete de
   editor sem reintroduzir uma segunda fonte de verdade. 4 testes: JSON valido, enum fechado,

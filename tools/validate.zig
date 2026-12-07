@@ -6,7 +6,9 @@
 //! Saida: uma linha por alvo; codigo de saida 1 se houver erro.
 
 const std = @import("std");
-const model = @import("model");
+// Via modulo `mecha_build` (src/build/mecha_build.zig).
+const mecha = @import("mecha_build");
+const model = mecha.model;
 
 const max_file_bytes = 1 << 20;
 

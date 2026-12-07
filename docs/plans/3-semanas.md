@@ -10,7 +10,7 @@
 | 1.1 | Modelo e schema `mecha.ads/1`, `mecha.gds/1` | `src/build/model.zig` | **feito** — 3 alvos validam |
 | 1.2 | Validador + mensagens com caminho do campo | `tools/validate.zig` | **feito** — `memory.regions: "a" e "b" se sobrepoem"` |
 | 1.3 | `mecha.ads`/`mecha.gds` dos 3 alvos (ZON) | `targets/` | **feito** — `zig build validate` |
-| 1.4 | `ToolchainPlan` + `--explain` | `src/build/resolver.zig` | imprime plano determinístico |
+| 1.4 | `ToolchainPlan` + `--explain` | `src/build/plan.zig`, `src/build/resolver.zig`, `tools/plan.zig` | **feito** — determinístico, 6 testes, ZON no stdout |
 | 1.5 | Gerador `mecha_caps.h` (hoje: exemplo manual) | `src/build/generator.zig` | `MECHA_HAS_*` gerados do ZON |
 | 1.6 | `mecha_ral.h` + `mecha_abi.h` (MSL) | `src/core/include/mecha/` | **feito** — C99 `-pedantic` e C++17 |
 | 1.7 | RAL host mínima (SDL3, janela, blit) | `targets/host/ral/` | janela abre, limpa tela |

@@ -10,8 +10,8 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .Debug });
 
-    const model_module = b.createModule(.{
-        .root_source_file = b.path("src/build/model.zig"),
+    const build_module = b.createModule(.{
+        .root_source_file = b.path("src/build/mecha_build.zig"),
         .target = target,
         .optimize = optimize,
     });
@@ -25,7 +25,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
-    validate.root_module.addImport("model", model_module);
+    validate.root_module.addImport("mecha_build", build_module);
     b.installArtifact(validate);
 
     const run_validate = b.addRunArtifact(validate);
@@ -56,12 +56,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
-    schema.root_module.addImport("model", model_module);
-    schema.root_module.addImport("emit/schema.zig", b.createModule(.{
-        .root_source_file = b.path("src/build/emit/schema.zig"),
-        .target = target,
-        .optimize = optimize,
-    }));
+    schema.root_module.addImport("mecha_build", build_module);
     b.installArtifact(schema);
 
     const run_schema = b.addRunArtifact(schema);
@@ -72,8 +67,30 @@ pub fn build(b: *std.Build) void {
     b.step("schema", "Gera JSON Schema a partir do modelo (artefato para editores)")
         .dependOn(&run_schema.step);
 
+    // --- mecha plan ----------------------------------------------------------
+    const plan_exe = b.addExecutable(.{
+        .name = "mecha-plan",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/plan.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    plan_exe.root_module.addImport("mecha_build", build_module);
+    b.installArtifact(plan_exe);
+
+    const run_plan = b.addRunArtifact(plan_exe);
+    run_plan.setCwd(b.path("."));
+    if (b.option([]const u8, "target-id", "Alvo, ex.: sega.genesis")) |target_id| {
+        run_plan.addArg(target_id);
+    }
+    if (b.option([]const u8, "profile", "debug|release|conformance")) |profile| {
+        run_plan.addArgs(&.{ "--profile", profile });
+    }
+    b.step("plan", "Resolve um alvo em ToolchainPlan (ZON)").dependOn(&run_plan.step);
+
     // --- testes do modelo ---------------------------------------------------
-    const model_tests = b.addTest(.{ .root_module = model_module });
+    const model_tests = b.addTest(.{ .root_module = build_module });
     const run_model_tests = b.addRunArtifact(model_tests);
     b.step("test", "Roda os testes do modelo de dados")
         .dependOn(&run_model_tests.step);
