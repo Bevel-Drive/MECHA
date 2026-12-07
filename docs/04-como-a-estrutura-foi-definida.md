@@ -99,8 +99,8 @@ gerado. → Prova de que `adr/0002` (hardware como dado) funciona na prática.
 ### 3.4 O pipeline de conformidade funciona nos dois sentidos
 
 ```
-targets/host/conform/expected.json  →  PASS  (17/17 campos)
-expected.json adulterado (int_bytes) →  FAIL  (1 divergência, exit 1)
+targets/host/conform/expected.zon  →  PASS  (17/17 campos)
+expected.zon adulterado (int_bytes) →  FAIL  (1 divergência, exit 1)
 ```
 
 → Prova de que a sonda **pode falhar**. Um teste que nunca falha não prova nada

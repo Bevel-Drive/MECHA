@@ -51,7 +51,7 @@ hardware só mostra 16, o alvo cai para `draft`.
 mecha build --target genesis --suite conformance
   → build/conformance/genesis/conformance.bin
   → mecha conformance run --emulator blastem --expect report.json
-  → compara report.json com targets/genesis/expected.json
+  → compara report.json com targets/genesis/expected.zon
 ```
 
 Sem emulador disponível: nível 1 roda; níveis 2–3 ficam `pending` e o alvo **não** pode ser

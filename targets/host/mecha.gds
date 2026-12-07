@@ -1,49 +1,59 @@
-schema: mecha.gds/1
-id: mecha.host.sdl3
-target: mecha.host
+// MECHA — video do alvo host (SDL3 + SDL_GPU).
+// Norma: docs/specs/gds-spec.md · Schema: src/build/model.zig (ADR 0008)
+.{
+    .schema = "mecha.gds/1",
+    .id = "mecha.host.sdl3",
+    .target = "mecha.host",
 
-video:
-  pipeline_model: rasterizer_programmable
-  base_resolution: { width: 960, height: 540 }
-  resolutions:
-    - { width: 320, height: 180 }
-    - { width: 1920, height: 1080 }
-  scanlines_per_frame: 540
-  refresh_hz: 60.0
-  interlace: none
-  frames_max_lag: 2
+    .video = .{
+        .pipeline_model = .rasterizer_programmable,
+        .base_resolution = .{ .width = 960, .height = 540 },
+        .resolutions = .{
+            .{ .width = 320, .height = 180 },
+            .{ .width = 1920, .height = 1080 },
+        },
+        .scanlines_per_frame = 540,
+        .refresh_hz = 60.0,
+        .interlace = .none,
+        .frames_max_lag = 2,
+    },
 
-color:
-  model: rgb_direct
-  output:
-    bits_per_pixel: 32
-    dithering_available: false
+    .color = .{
+        .model = .rgb_direct,
+        .output = .{ .bits_per_pixel = 32, .dithering_available = false },
+    },
 
-raster:
-  shader_stages: [vertex, fragment]
-  shader_language: spirv
-  depth_buffer: true
-  z_precision_bits: 24
-  max_triangles_per_frame: 4000000
-  blend_modes: [none, alpha, additive, multiply]
+    // Host desenha com pipeline programavel: sem VRAM de hardware, sem OAM, sem paleta.
+    .raster = .{
+        .shader_stages = .{ .vertex, .fragment },
+        .shader_language = "spirv",
+        .depth_buffer = true,
+        .z_precision_bits = 24,
+        .max_triangles_per_frame = 4000000,
+        .blend_modes = .{ "none", "alpha", "additive", "multiply" },
+    },
 
-effects:
-  - alpha_blend
-  - hscroll_per_scanline
-  - vscroll_per_scanline
-  - rotation_scaling
-  - z_buffer
-  - palette_swap_per_frame
+    .effects = .{
+        .alpha_blend,
+        .hscroll_per_scanline,
+        .vscroll_per_scanline,
+        .rotation_scaling,
+        .z_buffer,
+        .palette_swap_per_frame,
+    },
 
-absent:
-  - hardware_oam
-  - sprite_max_per_scanline
-  - planar_tiles
-  - indexed_palette_hardware
-  - palette_writes_per_scanline
-  - scanline_sprite_overflow
+    .absent = .{
+        "hardware_oam",
+        "sprite_max_per_scanline",
+        "planar_tiles",
+        "indexed_palette_hardware",
+        "palette_writes_per_scanline",
+        "scanline_sprite_overflow",
+    },
 
-limits:
-  - { id: vram_bytes,          value: 8589934592, unit: bytes,   hard: false }
-  - { id: draw_calls_per_frame, value: 10000,     unit: calls,   hard: false }
-  - { id: sprites_per_line,    value: 1000000,    unit: sprites, hard: false }
+    .limits = .{
+        .{ .id = "vram_bytes", .value = 8589934592, .unit = "bytes", .hard = false },
+        .{ .id = "draw_calls_per_frame", .value = 10000, .unit = "calls", .hard = false },
+        .{ .id = "sprites_per_line", .value = 1000000, .unit = "sprites", .hard = false },
+    },
+}

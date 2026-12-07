@@ -3,7 +3,7 @@
 **Status:** aceito · **Specs afetadas:** `coding-style-zig.md`. `ads-spec.md` §3.5
 
 ## Contexto
-Precisamos: validar JSON Schema, resolver dados em plano tipado, invocar toolchains
+Precisamos: validar `.ads`/`.gds`, resolver dados em plano tipado, invocar toolchains
 arbitrárias com flags derivadas de dados, empacotar binários, e testar código C. As opções
 usuais são CMake + Python, ou um Makefile + shell. Ambos tornam o build um programa
 implícito em linguagem sem tipos.

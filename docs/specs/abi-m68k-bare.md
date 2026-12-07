@@ -97,7 +97,7 @@ no 68000 não é lentidão, é **Address Error** — exceção de CPU, tela pret
 - Sem `#pragma pack` fora de parsing de arquivo (R7).
 
 Verificação: `sizeof(mecha_sprite_cmd) == 20` e
-`offsetof(mecha_sprite_cmd, priority) == 17` (ambos em `targets/genesis/conform/expected.json`).
+`offsetof(mecha_sprite_cmd, priority) == 17` (ambos em `targets/genesis/conform/expected.zon`).
 
 ## 6. `libgcc` (✅ — consequência operacional)
 
@@ -147,8 +147,8 @@ mecha conform abi --target genesis --transport sram
 
 # 2. rodar no emulador e fazer dump do .srm
 # 3. comparar
-python3 tools/conform_compare.py build/genesis/conform/abi_report.bin \
-                                  targets/genesis/conform/expected.json
+./zig-out/bin/mecha-conform-compare build/genesis/conform/abi_report.bin \
+                                    targets/genesis/conform/expected.zon
 ```
 
 Enquanto `m68k-elf-gcc` não estiver disponível, este documento é **`draft`**: os valores

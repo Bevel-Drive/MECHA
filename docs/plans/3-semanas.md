@@ -7,15 +7,15 @@
 
 | # | Entrega | Arquivo(s) | Pronto quando |
 |---|---|---|---|
-| 1.1 | Schemas `mecha.ads/1` e `mecha.gds/1` | `schemas/*.json` | validam os 3 exemplos do repo |
-| 1.2 | Validador + mensagens de erro com caminho JSON | `src/build/schema.zig` | erro aponta `cpu[0].clock_hz: expected integer` |
-| 1.3 | `mecha.ads`/`mecha.gds` do host | `targets/host/` | `mecha validate --target host` |
+| 1.1 | Modelo e schema `mecha.ads/1`, `mecha.gds/1` | `src/build/model.zig` | **feito** — 3 alvos validam |
+| 1.2 | Validador + mensagens com caminho do campo | `tools/validate.zig` | **feito** — `memory.regions: "a" e "b" se sobrepoem"` |
+| 1.3 | `mecha.ads`/`mecha.gds` dos 3 alvos (ZON) | `targets/` | **feito** — `zig build validate` |
 | 1.4 | `ToolchainPlan` + `--explain` | `src/build/resolver.zig` | imprime plano determinístico |
-| 1.5 | Gerador `mecha_caps.h` | `src/build/generator.zig` | `MECHA_HAS_*` presentes |
-| 1.6 | `mecha_ral.h` congelado (v0) | `src/core/include/mecha/` | compila no host |
+| 1.5 | Gerador `mecha_caps.h` (hoje: exemplo manual) | `src/build/generator.zig` | `MECHA_HAS_*` gerados do ZON |
+| 1.6 | `mecha_ral.h` + `mecha_abi.h` (MSL) | `src/core/include/mecha/` | **feito** — C99 `-pedantic` e C++17 |
 | 1.7 | RAL host mínima (SDL3, janela, blit) | `targets/host/ral/` | janela abre, limpa tela |
 | 1.8 | Conformidade nível 1 no host | `tests/conformance/host/` | `mecha conform` verde |
-| 1.9 | Sonda de ABI no host + comparador | `tests/conformance/common/`, `tools/conform_compare.py` | **feito** — 17/17 campos, falha quando adulterado |
+| 1.9 | Sonda de ABI no host + comparador | `tests/conformance/common/`, `tools/conform_compare.zig` | **feito** — 17/17 campos, falha quando adulterado |
 
 **Saída da semana:** um `.ads`/`.gds` que *descreve* o PC e um executável que o respeita.
 

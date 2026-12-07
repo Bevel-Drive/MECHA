@@ -10,12 +10,12 @@ suporte, impossível testar um alvo sem comprar o hardware, e cada port reescrev
 ## Decisão
 Todo fato de hardware vive em `.ads` (CPU, memória, barramento, toolchain, boot, artefatos)
 e `.gds` (pipeline gráfico, planos, sprites, paleta, VRAM, efeitos ausentes), validados por
-JSON Schema. `mecha-build` compila esses arquivos num `TargetProfile` tipado e gera
+tipos Zig (`src/build/model.zig`). O `mecha-build` compila esses arquivos num `TargetProfile` tipado e gera
 `mecha_caps.h` com macros `MECHA_HAS_*`. O core só enxerga as macros.
 
 ## Consequências
 ### Positivas
-- Suporte a um alvo é auditável por diff de YAML.
+- Suporte a um alvo é auditável por diff de um arquivo ZON.
 - A comunidade adiciona hardware sem tocar em código de engine.
 - O mesmo binário de build valida restrições reais (memória, sprites/linha, VRAM).
 - Documentação executável: o `.gds` do Genesis é a melhor doc de VDP do repo.

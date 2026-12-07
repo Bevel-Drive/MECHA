@@ -1,6 +1,6 @@
 # Spec: `.ads` — Architectural Data Structure
 
-Versão do schema: `mecha.ads/1` · Validador: `schemas/mecha-ads-1.schema.json`
+Versão do schema: `mecha.ads/1` · Validador: `src/build/model.zig`
 
 ## 1. Propósito (normativo)
 
@@ -12,7 +12,14 @@ Um `.ads` **não** contém: layout gráfico (→ `.gds`), regras de jogo, códig
 
 ## 2. Regras gerais
 
-1. Formato de serialização: **YAML 1.2** (autoria) ou **JSON** (gerado). O conteúdo é o mesmo.
+1. Formato de serialização: **ZON** (*Zig Object Notation*, um subconjunto da gramática de
+   Zig). Não há segundo formato: `.ads` e `.gds` são ZON e só ZON. Justificativa em
+   `docs/adr/0008-formatos-e-stack-fechada.md`: ZON tem comentários, literais hexadecimais e
+   parser na biblioteca padrão da mesma linguagem que faz o build — zero dependências.
+   Exemplo mínimo válido:
+   ```zig
+   .{ .schema = "mecha.ads/1", .id = "vendor.family" }
+   ```
 2. Campos em `snake_case`. Identificadores (`id`) em `snake_case` com prefixo de vendor.
 3. Unidades **sempre** no nome do campo: `_hz`, `_bytes`, `_cycles`, `_bits`, `_ns`.
 4. Endereços em hexadecimal na forma `0x...`, com largura fixa do barramento de endereço.

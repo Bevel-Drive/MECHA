@@ -17,7 +17,7 @@ targets/<alvo>/
 │   └── debug.c
 ├── conform/                     testes de conformidade que rodam no alvo
 │   ├── boot.c
-│   └── expected.json
+│   └── expected.zon
 └── README.md                    notas de hardware, emulador, toolchain
 ```
 
@@ -27,7 +27,7 @@ targets/<alvo>/
 2. [ ] Preencher `mecha.ads` com dados de **duas** fontes independentes (datasheet + wiki
        técnica). Divergência entre fontes = `draft`, abrir issue.
 3. [ ] Preencher `mecha.gds`, incluindo `absent[]` com tudo que o hardware não faz.
-4. [ ] `python3 tools/validate.py targets/<alvo>`
+4. [ ] `zig build validate -Droot=targets/<alvo>`
 5. [ ] Linker script e startup; provar nível 1 (liga e escreve em debug).
 6. [ ] `ral/` com todas as funções de `mecha_ral_t`. O linker falha se faltar alguma.
 7. [ ] Conformidade nível 2 de cada capability declarada.
@@ -38,6 +38,6 @@ targets/<alvo>/
 - Um alvo **não** pode incluir outro alvo (`docs/conventions/repo-layout.md` §2).
 - `mecha.gds` pode ter mais de um arquivo se o alvo tiver caminhos de vídeo distintos
   (`mecha.mode7.gds`); o `.ads` referencia qual é o padrão.
-- `conform/expected.json` é versionado: é o contrato de comportamento observado.
+- `conform/expected.zon` é versionado: é o contrato de comportamento observado.
 - README do alvo diz **qual emulador** usar na CI e qual versão. Sem emulador, o alvo não
   passa de `bootable`.

@@ -11,7 +11,7 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   criteria.
 - `docs/02-arquitetura.md` — camadas L0–L6, contrato da RAL, resolução de capabilities.
 - `docs/03-glossario.md` — vocabulário normativo.
-- `schemas/mecha-ads-1.schema.json` e `schemas/mecha-gds-1.schema.json`.
+- `src/build/model.zig` e `src/build/model.zig`.
 - Alvos de exemplo: `host` (rasterizer_programmable), `gba` (tile_sprite_scanline),
   `genesis` (tile_sprite_scanline, 68000+Z80).
 - `docs/specs/` — ads, gds, API portátil, conformidade.
@@ -19,7 +19,7 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `docs/adr/` 0001–0006.
 - `docs/plans/3-semanas.md`.
 - `AGENTS.md`, `prompts/` (escrita, auditoria, template de tarefa).
-- `tools/validate.py` — validador bootstrap (será substituído por `src/build/schema.zig`).
+- `tools/validate.zig` — validador bootstrap (será substituído por `src/build/schema.zig`).
 - `docs/specs/abi-spec.md` — MSL `mecha.abi/1`: 14 regras de ABI de fonte, sonda de ABI,
   separação entre ABI binária (verificada) e ABI de fonte (normatizada).
 - `docs/specs/build-plan.md` — contrato do `ToolchainPlan` e derivação a partir do `.ads`.
@@ -33,16 +33,16 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `docs/04-como-a-estrutura-foi-definida.md` — linhagem pergunta → evidencia → decisao →
   artefato; as 3 reversoes de opiniao; as 7 questoes ainda abertas.
 - `docs/specs/abi-probe.md` — spec da sonda de ABI: relatorio de 40 bytes, transporte por
-  alvo, formato do `expected.json`, o que prova e o que **nao** prova.
+  alvo, formato do `expected.zon`, o que prova e o que **nao** prova.
 - `docs/specs/abi-m68k-bare.md` — ABI binaria declarada do Genesis, com nivel de confianca
   por afirmacao (✅ confirmado / 🧪 provisorio / ❓ desconhecido).
-- `schemas/capability-vocabulary.json` — vocabulario fechado, 23 capabilities, cada uma com
+- `src/build/capabilities.zig` — vocabulario fechado, 23 capabilities, cada uma com
   teste de conformidade obrigatorio (torna o ADR 0006 executavel).
 - `tests/conformance/common/mecha_abi_probe.{h,c}` + `mecha_abi_probe_extern.c` — sonda
   portatil; compila em host e em `thumb-freestanding-eabi`.
 - `tests/conformance/host/abi_probe_host.c`, `targets/genesis/conform/abi_probe.c`,
-  `targets/{host,genesis}/conform/expected.json`.
-- `tools/conform_compare.py` — compara relatorio binario com `expected.json`, deduz a
+  `targets/{host,genesis}/conform/expected.zon`.
+- `tools/conform_compare.zig` — compara relatorio binario com `expected.zon`, deduz a
   endianness pelo magic (o relatorio nao pode depender do campo que ele mede).
 - `docs/conventions/ai-failure-library.md` — 6 falhas reais do proprio repositorio, com a
   regra que impede a repeticao.
@@ -50,7 +50,18 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Alterado
-- `tools/validate.py` passa a validar também o vocabulário de capabilities (ids duplicados,
+- **Removido todo o Python do projeto.** `tools/validate.py` e `tools/conform_compare.py` foram
+  reescritos em Zig (`tools/validate.zig`, `tools/conform_compare.zig`), com a logica em
+  `src/build/model.zig` e `src/build/capabilities.zig`. `zig build no-python` falha se
+  qualquer `.py` reaparecer. Ver ADR 0008.
+- **`.ads` e `.gds` passam de YAML para ZON** (`std.zon`). Enderecos hexadecimais e
+  comentarios preservados; parser na biblioteca padrao do Zig; zero dependencia externa.
+- **JSON Schema removido.** O schema agora sao os tipos de `src/build/model.zig` (fonte
+  unica). Os quatro arquivos `schemas/*.json` foram apagados; `expected.json` virou
+  `expected.zon`.
+- `build.zig` + `build.zig.zon` (Zig 0.17.1): passos `validate`, `test`, `no-python`,
+  `check`.
+- `tools/validate.zig` passa a validar também o vocabulário de capabilities (ids duplicados,
   domínio inválido, capability sem teste).
 - `toolchain.source_abi` passa a ser obrigatório no schema `mecha.ads/1` (campo novo;
   os três alvos do repositório foram atualizados). `toolchain.abi` agora documenta

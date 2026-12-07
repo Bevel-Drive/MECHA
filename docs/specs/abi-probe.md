@@ -1,7 +1,7 @@
 # Spec: Sonda de ABI (prova executável do `.ads`)
 
 Implementação: `tests/conformance/common/mecha_abi_probe.{h,c}` ·
-Comparador: `tools/conform_compare.py` · Norma relacionada: `docs/specs/abi-spec.md`
+Comparador: `tools/conform_compare.zig` · Norma relacionada: `docs/specs/abi-spec.md`
 
 ---
 
@@ -77,7 +77,7 @@ relatório é considerado fraude de conformidade.
 O marcador existe para o runner distinguir "a sonda rodou até o fim" de "a SRAM está com
 lixo de boot".
 
-## 5. `expected.json`
+## 5. `expected.zon`
 
 ```jsonc
 {
@@ -97,7 +97,7 @@ lixo de boot".
 
 Regras:
 
-1. `expected.json` é **declarado a partir da spec**, nunca copiado da saída da sonda. Copiar
+1. `expected.zon` é **declarado a partir da spec**, nunca copiado da saída da sonda. Copiar
    a saída torna o teste tautológico (`ai-workflow.md` trava 3).
 2. `any_of` só é legítimo para diferenças reais de plataforma (LP64 vs. LLP64 no host).
    Usar `any_of` para encobrir ignorância é proibido em review.
@@ -116,23 +116,22 @@ Regras:
 ## 7. Divergência: o que fazer
 
 ```
-sonda mediu ≠ expected.json
+sonda mediu ≠ expected.zon
 │
 ├─ 1. A toolchain mudou? → atualizar measured_with, revalidar, subir pin no .ads
-├─ 2. O .ads está errado? → corrigir o .ads, NUNCA o expected.json para "bater"
+├─ 2. O .ads está errado? → corrigir o .ads, NUNCA o expected.zon para "bater"
 ├─ 3. Compilou com flags erradas? → verificar ToolchainPlan (`--explain`)
 └─ 4. O alvo tem duas ABIs (ex.: -mshort)? → registrar como variant, não como tolerância
 ```
 
-**Proibido:** ajustar `expected.json` para o teste passar. Isso é o mesmo que apagar o
+**Proibido:** ajustar `expected.zon` para o teste passar. Isso é o mesmo que apagar o
 detector de fumaça porque ele apitou.
 
 ## 8. Na CI
 
 ```sh
-mecha conform abi --target host        # ou, hoje:
-python3 tools/conform_compare.py build/host/conform/abi_report.bin \
-                                  targets/host/conform/expected.json
+./zig-out/bin/mecha-conform-compare build/host/conform/abi_report.bin \
+                                    targets/host/conform/expected.zon
 ```
 
 Falha = alvo cai para `draft` e o PR é bloqueado. Nenhum alvo é `certified` sem sonda verde
@@ -158,7 +157,7 @@ Registrado em `ROADMAP.md` Fase 3.
 1. [ ] `targets/<alvo>/generated/mecha_caps.h` existe e o build o gera.
 2. [ ] Copiar `tests/conformance/host/abi_probe_host.c` como base do transporte.
 3. [ ] Escolher o transporte (§4) e documentá-lo no `README.md` do alvo.
-4. [ ] Declarar `expected.json` a partir de `docs/specs/abi-<isa>-bare.md` (criar a spec se
+4. [ ] Declarar `expected.zon` a partir de `docs/specs/abi-<isa>-bare.md` (criar a spec se
        não existir — é o passo que ninguém quer fazer e todos precisam).
 5. [ ] Rodar no emulador e capturar o relatório.
 6. [ ] Divergência ⇒ §7, nesta ordem.

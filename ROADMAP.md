@@ -9,7 +9,7 @@ reais, sem editar o jogo.
 - [x] Schemas `mecha.ads/1` e `mecha.gds/1` + alvos de exemplo
 - [x] Convenções de código, nomes, layout, workflow de IA
 - [x] ADRs 0001–0006
-- [ ] Validador em Zig (substitui `tools/validate.py`)
+- [x] Validador em Zig (`tools/validate.zig`)
 - [ ] `ToolchainPlan` + `mecha build --explain`
 - [ ] Gerador de `mecha_caps.h`
 - [ ] RAL host (SDL3) + API `rasterizer_programmable`

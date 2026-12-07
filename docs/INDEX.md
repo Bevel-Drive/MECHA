@@ -96,11 +96,10 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 ### Dados e ferramentas
 | Arquivo | Contém |
 |---|---|
-| `schemas/mecha-ads-1.schema.json` | JSON Schema do `.ads` |
-| `schemas/mecha-gds-1.schema.json` | JSON Schema do `.gds` (condicional por `pipeline_model`) |
-| `schemas/capability-vocabulary.json` | vocabulário **fechado** de capabilities (ADR 0006) |
-| `tools/validate.py` | validador bootstrap de `.ads`/`.gds` |
-| `tools/conform_compare.py` | comparador de relatório de sonda de ABI |
+| `src/build/model.zig` | modelo tipado E schema do `.ads` e `.gds` (ADR 0008) |
+| `src/build/capabilities.zig` | vocabulario fechado de 23 capabilities (ADR 0006) |
+| `tools/validate.zig` | CLI: valida todos os alvos do repositorio |
+| `tools/conform_compare.zig` | comparador de relatorio de sonda de ABI |
 | `targets/STATUS.md` | matriz de estado dos alvos |
 | `docs/issues-backlog.md` | problemas achados fora de escopo |
 
@@ -122,14 +121,14 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 
 | Camada | Artefato | Estado |
 |---|---|---|
-| Schemas `.ads`/`.gds` | `schemas/*.json` | ✅ implementado, 6/6 alvos validam |
+| Schemas `.ads`/`.gds` | `docs/specs/.json` | ✅ implementado, 6/6 alvos validam |
 | Alvos de exemplo | `targets/{host,gba,genesis}` | ✅ `.ads`+`.gds` válidos; RAL **não** escrita |
 | Contrato da RAL | `src/core/include/mecha/mecha_ral.h` | ✅ compila C99 `-pedantic` e C++17 |
 | MSL | `src/core/include/mecha/mecha_abi.h` | ✅ regras verificadas em compile-time |
 | Sonda de ABI (portátil) | `tests/conformance/common/` | ✅ compila em host e ARM Thumb |
 | Sonda de ABI (transporte) | `targets/*/conform/abi_probe.c` | ⚠️ host ✅; genesis escrito, não compilado |
-| Comparador de conformidade | `tools/conform_compare.py` | ✅ testado nos dois sentidos (passa/falha) |
-| Validador | `tools/validate.py` | ⚠️ bootstrap; será `src/build/schema.zig` |
+| Comparador de conformidade | `tools/conform_compare.zig` | ✅ testado nos dois sentidos (passa/falha) |
+| Validador | `tools/validate.zig` + `src/build/model.zig` | ✅ implementado em Zig |
 | Resolvedor / `ToolchainPlan` | `src/build/*.zig` | ❌ **não existe** (semana 1) |
 | Gerador `mecha_caps.h` | `src/build/generator.zig` | ❌ não existe; há exemplo em `targets/*/generated/` |
 | Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |

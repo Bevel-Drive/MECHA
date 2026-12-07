@@ -147,7 +147,7 @@ o que mata adoção comercial.
 
 Mitigação recomendada (ADR 0005), mantendo o espírito do projeto:
 - `runtime/` e `core/` → **LGPL-3.0-or-later** (jogos podem linkar sem virar GPL);
-- `tools/`, `build/`, `schemas/` → **GPL-3.0-or-later**;
+- `tools/`, `src/build/`, `docs/` → **GPL-3.0-or-later**;
 - ou GPLv3 + **MECHA Game Exception** explícita.
 
 Decisão é do dono do projeto, mas precisa ser tomada **antes** do primeiro contribuidor
@@ -219,7 +219,7 @@ ral-host        ral-gba        ral-genesis     ral-ps1          ral-<novo>
 1. `mecha-core` não conhece nenhum alvo, nenhum `#include` de plataforma, nenhum `malloc`.
 2. Toda chamada de sistema passa por `mecha_ral_*`, resolvida em link-time (zero overhead,
    sem ponteiro de função em alvos de 8 bits).
-3. Todo dado de hardware vem de `.ads`/`.gds` validado por JSON Schema; nada de `#ifdef
+3. Todo dado de hardware vem de `.ads`/`.gds` validado pelos tipos de `src/build/model.zig`; nada de `#ifdef
    PLATFORM_X` no código portátil.
 4. Zig é **host-only**: build system, ferramentas, testes, fuzzing. Zig não compila para
    m68k/Z80/6502 e não vai compilar.

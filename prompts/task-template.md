@@ -24,11 +24,11 @@ Copie, preencha, cole. Uma tarefa = um PR = ≤ 400 linhas de implementação.
 
 **Fora de escopo (não toque):**
 - src/build/**
-- schemas/**
+- docs/specs/*
 - qualquer outro alvo
 
 **Definição de pronto:**
-- [ ] `python3 tools/validate.py` sem erro
+- [ ] `zig build validate` sem erro
 - [ ] `zig build test`
 - [ ] conformidade nível <1|2> do alvo <x> passa
 - [ ] nenhum símbolo novo fora de <header>

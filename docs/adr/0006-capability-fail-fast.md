@@ -30,7 +30,7 @@ MECHA_DEGRADE_ALLOW(MECHA_CAP_VIDEO_ALPHA_BLEND, /*para*/ MECHA_BLEND_BAYER_4X4)
 - Curva inicial mais dura: o primeiro build para GBA falha por motivo real.
 - Jogos muito ambiciosos precisam de perfil por alvo (`profiles: {gba: retro_tile_min}`),
   o que é trabalho extra — trabalho legítimo.
-- Requer vocabulário de capability bem mantido (`schemas/capability-vocabulary.json`).
+- Requer vocabulário de capability bem mantido (`src/build/capabilities.zig`).
 
 ## Alternativas consideradas
 | Alternativa | Motivo da rejeição |

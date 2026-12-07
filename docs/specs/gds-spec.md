@@ -1,6 +1,6 @@
 # Spec: `.gds` — Graphical Data Structure
 
-Versão do schema: `mecha.gds/1` · Validador: `schemas/mecha-gds-1.schema.json`
+Versão do schema: `mecha.gds/1` · Validador: `src/build/model.zig`
 
 ## 1. Propósito (normativo)
 

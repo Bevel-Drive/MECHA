@@ -1,0 +1,76 @@
+//! MECHA — build de host.
+//!
+//! Norma: docs/adr/0004-zig-host-only.md e docs/adr/0007-gerar-build-nao-implementar.md
+//!
+//! Zig so roda no host: validacao, ferramentas e testes. Nada aqui vira binario de alvo.
+
+const std = @import("std");
+
+pub fn build(b: *std.Build) void {
+    const target = b.standardTargetOptions(.{});
+    const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .Debug });
+
+    const model_module = b.createModule(.{
+        .root_source_file = b.path("src/build/model.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    // --- mecha validate -----------------------------------------------------
+    const validate = b.addExecutable(.{
+        .name = "mecha-validate",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/validate.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    validate.root_module.addImport("model", model_module);
+    b.installArtifact(validate);
+
+    const run_validate = b.addRunArtifact(validate);
+    run_validate.setCwd(b.path("."));
+    if (b.option([]const u8, "root", "Diretorio de alvos (default: targets)")) |root| {
+        run_validate.addArg(root);
+    }
+    b.step("validate", "Valida todos os .ads e .gds do repositorio")
+        .dependOn(&run_validate.step);
+
+    // --- mecha conform-compare ---------------------------------------------
+    const conform = b.addExecutable(.{
+        .name = "mecha-conform-compare",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/conform_compare.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    b.installArtifact(conform);
+
+    // --- testes do modelo ---------------------------------------------------
+    const model_tests = b.addTest(.{ .root_module = model_module });
+    const run_model_tests = b.addRunArtifact(model_tests);
+    b.step("test", "Roda os testes do modelo de dados")
+        .dependOn(&run_model_tests.step);
+
+    // --- guarda de stack: nenhum Python neste repositorio -------------------
+    const no_python = b.addSystemCommand(&.{
+        "sh", "-c",
+        \\set -e
+        \\found=$(find . -path ./.git -prune -o -path ./build -prune -o -path ./.zig-cache -prune -o -path ./zig-out -prune -o -name '*.py' -print)
+        \\if [ -n "$found" ]; then
+        \\  echo "ERRO: Python encontrado neste repositorio (stack fechada: C, Zig, Lua, asm)." >&2
+        \\  echo "$found" >&2
+        \\  echo "Ver docs/adr/0008-formatos-e-stack-fechada.md" >&2
+        \\  exit 1
+        \\fi
+        \\echo "ok: nenhum .py no repositorio"
+        ,
+    });
+    b.step("no-python", "Falha se houver qualquer arquivo .py").dependOn(&no_python.step);
+
+    const check = b.step("check", "validate + test + no-python");
+    check.dependOn(&run_validate.step);
+    check.dependOn(&run_model_tests.step);
+    check.dependOn(&no_python.step);
+}

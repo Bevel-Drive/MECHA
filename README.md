@@ -31,7 +31,7 @@ honesto de implementação.
 | Sonda de ABI (prova executável) | [`docs/specs/abi-probe.md`](docs/specs/abi-probe.md) |
 | ABI declarada do Genesis | [`docs/specs/abi-m68k-bare.md`](docs/specs/abi-m68k-bare.md) |
 | Spec do `ToolchainPlan` | [`docs/specs/build-plan.md`](docs/specs/build-plan.md) |
-| Schemas JSON + vocabulário de capabilities | [`schemas/`](schemas) |
+| Modelo, schema e vocabulario (Zig) | [`src/build/`](src/build) — ADR 0008 |
 | Alvos de exemplo | [`targets/`](targets) — host, GBA, Genesis |
 | Decisões (ADRs) | [`docs/adr/`](docs/adr) |
 | Regras de código | [`docs/conventions/`](docs/conventions) |
@@ -40,25 +40,11 @@ honesto de implementação.
 
 ## Começando
 
+Requisitos: **Zig 0.17.1** e um `cc`. Sem Python, sem `pip` (ADR 0008).
+
 ```sh
-python3 -m pip install pyyaml jsonschema
-
-# 1. validar todos os .ads/.gds + o vocabulario de capabilities
-python3 tools/validate.py
-
-# 2. contrato da ABI de fonte (MSL), no host
-cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
-   -Isrc/core/include -Itargets/host/generated \
-   tests/unit/mecha_abi_contract.c -o /tmp/abi && /tmp/abi
-
-# 3. sonda de ABI + conformidade
-mkdir -p build/host/conform
-cc -std=c99 -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
-   tests/conformance/common/*.c tests/conformance/host/abi_probe_host.c \
-   -o build/host/conform/abi_probe_host
-./build/host/conform/abi_probe_host build/host/conform/abi_report.bin
-python3 tools/conform_compare.py build/host/conform/abi_report.bin \
-                                  targets/host/conform/expected.json
+# valida todos os .ads/.gds + o vocabulario de capabilities
+zig build validate
 ```
 
 ```
@@ -68,11 +54,38 @@ python3 tools/conform_compare.py build/host/conform/abi_report.bin \
 [ OK ] targets/gba/mecha.gds
 [ OK ] targets/genesis/mecha.gds
 [ OK ] targets/host/mecha.gds
+
+3 alvo(s) lido(s), 0 arquivo(s) com erro de parse, 0 diagnostico(s)
+```
+
+```sh
+# suite completa: validate + testes do modelo + guarda de stack
+zig build check
+```
+
+### Conformidade de ABI
+
+```sh
+# 1. contrato da ABI de fonte (MSL), no host
+cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
+   -Isrc/core/include -Itargets/host/generated \
+   tests/unit/mecha_abi_contract.c -o /tmp/abi && /tmp/abi
+
+# 2. sonda de ABI: mede o alvo e escreve o relatorio
+mkdir -p build/host/conform
+cc -std=c99 -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
+   tests/conformance/common/*.c tests/conformance/host/abi_probe_host.c \
+   -o build/host/conform/abi_probe_host
+./build/host/conform/abi_probe_host build/host/conform/abi_report.bin
+
+# 3. compara com o contrato declarado (falha se divergir)
+./zig-out/bin/mecha-conform-compare build/host/conform/abi_report.bin \
+                                    targets/host/conform/expected.zon
 ```
 
 ## Princípios
 
-1. **Hardware é dado, não código.** `.ads`/`.gds` validados por schema; o core nunca vê
+1. **Hardware é dado, não código.** `.ads`/`.gds` validados pelos tipos Zig; o core nunca vê
    `#ifdef`.
 2. **Nunca escrever compilador.** Codegen é delegado (ADR 0001).
 3. **Falhar no build, não no jogo.** Capability ausente é erro de build com caminho do campo

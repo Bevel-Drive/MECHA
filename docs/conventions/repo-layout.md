@@ -26,16 +26,11 @@ MECHA/
 │   ├── conventions/              naming, estilos, layout, workflow de IA
 │   └── plans/                    planos com kill criteria
 │
-├── schemas/
-│   ├── mecha-ads-1.schema.json
-│   ├── mecha-gds-1.schema.json
-│   └── capability-vocabulary.json    vocabulario fechado de capabilities (23)
-│
 ├── src/
 │   ├── core/                     C99 portátil. Nenhum include de plataforma.
 │   │   ├── include/mecha/*.h     superfície pública
 │   │   └── *.c
-│   ├── build/                    Zig: resolver, generator, toolchain, constraints
+│   ├── build/                    Zig: model.zig (schema), capabilities.zig, resolver, generator
 │   ├── tool/                     Zig: assets, atlas, quantização, debug
 │   └── lua/                      bindings (opcional, capability-gated)
 │
@@ -46,8 +41,8 @@ MECHA/
 │   └── genesis/{mecha.ads, mecha.gds, ral/, conform/}
 │
 ├── tools/
-│   ├── validate.py               bootstrap: .ads/.gds + vocabulario de capabilities
-│   ├── conform_compare.py        compara relatorio da sonda de ABI com expected.json
+│   ├── validate.zig              CLI: valida .ads/.gds + vocabulario de capabilities
+│   ├── conform_compare.zig       compara relatorio da sonda de ABI com expected.zon
 │   ├── toolchains/registry.zig   familias de toolchain conhecidas
 │   ├── lint-names/               verifica docs/conventions/naming.md
 │   ├── lint-symbols/             verifica simbolos inventados
@@ -80,7 +75,7 @@ MECHA/
 ## 3. Artefatos e .gitignore
 
 Nunca versionar: `build/`, `zig-out/`, `.zig-cache/`, `*.o`, `*.elf`, `*.map`, ROMs geradas.
-Versionar: `.ads`, `.gds`, `linker scripts`, `expected.json` de conformidade, assets-fonte.
+Versionar: `.ads`, `.gds`, `linker scripts`, `expected.zon` de conformidade, assets-fonte.
 
 ## 4. Onde NÃO se coloca código
 

@@ -34,6 +34,11 @@ Se a tarefa não tem spec autorizadora, **pare** e peça uma. Não invente contr
 6. **Falha de capability é erro de build** (ADR 0006). Não escreva fallback silencioso.
 7. **Não existe `mecha_free`.** Alvos de 8/16 bits usam arena por fase.
 8. **O core é C99 freestanding.** Sem `<stdio.h>`, `<stdlib.h>`, `<string.h>`, `<math.h>`.
+9. **A stack é fechada: C, Zig, Lua, Assembly.** Python, Ruby, JS, Go, Rust e qualquer
+   outra linguagem são **falha de build** (`zig build no-python`). Não proponha `pip`,
+   `npm`, `cargo` ou dependência externa. Ferramenta de host é Zig (ADR 0004, ADR 0008).
+10. **`.ads`/`.gds` são ZON.** Não YAML, não JSON, não TOML. O schema são os tipos de
+   `src/build/model.zig`, não um arquivo de schema separado (ADR 0008).
 
 ---
 
@@ -121,10 +126,18 @@ entregar 900 linhas não auditáveis.
 ## 9. Verificação mínima antes de dizer "pronto"
 
 ```sh
-python3 tools/validate.py                    # schemas + vocabulario de capabilities
-cc -std=c99 -pedantic -Werror ... tests/unit/mecha_abi_contract.c   # contrato MSL
-python3 tools/conform_compare.py <report.bin> <expected.json>       # sonda de ABI
+zig build check      # validate + testes do modelo + guarda de stack (sem Python)
 ```
+
+Para a sonda de ABI:
+
+```sh
+cc -std=c99 -pedantic -Werror ... tests/unit/mecha_abi_contract.c   # contrato MSL
+./zig-out/bin/mecha-conform-compare <report.bin> <expected.zon>     # sonda de ABI
+```
+
+Linguagem fora da stack (Python, Ruby, JS, ...) no repositorio e **falha de build**, nao
+questao de estilo. Ver `docs/adr/0008-formatos-e-stack-fechada.md`.
 
 Se não rodou, diga "não verificado". Nunca afirme que passou sem rodar.
 

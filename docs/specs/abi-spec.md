@@ -172,7 +172,7 @@ struct abi_probe_report {
 };
 ```
 
-A conformidade compara com `expected.json`. Divergência ⇒ o `.ads` está mentindo ⇒ alvo cai
+A conformidade compara com `expected.zon`. Divergência ⇒ o `.ads` está mentindo ⇒ alvo cai
 para `draft`. **Nenhum alvo é `certified` sem sonda de ABI verde.**
 
 ---

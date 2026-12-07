@@ -3,7 +3,7 @@
  *
  * Nao existe stdout no Genesis. O relatorio vai para a SRAM do cartucho, que o
  * emulador persiste em um arquivo .srm. O runner faz o dump e o
- * tools/conform_compare.py le. Ver docs/specs/abi-probe.md §4.
+ * tools/conform_compare.zig le. Ver docs/specs/abi-probe.md §4.
  *
  * Layout na SRAM (save_ram do mecha.ads: base 0x200000, 64 KiB):
  *   0x200000 + 0x00..0x27   relatorio (40 bytes)

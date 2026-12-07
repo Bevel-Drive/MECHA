@@ -8,7 +8,7 @@ L5  scripting         mecha-lua            opcional   capability: host.scripting
 L4  api portátil      mecha-core           C99 puro   capability-gated
 L3  ral               mecha-ral-<target>   asm + C    por alvo
 L2  build             mecha-build (Zig)    host       .ads/.gds → ToolchainPlan → build.ninja
-L1  dados             schemas/*.json       host       contrato de hardware
+L1  dados             docs/specs/.json       host       contrato de hardware
 L0  toolchains        externas             host       gcc/llvm/cc65/sdcc/wla
 ```
 
@@ -84,9 +84,9 @@ degradação silenciosa. Isso é o que separa um framework sério de um `#ifdef`
 ## 5. Fluxo de build
 
 ```
-mecha.ads (YAML/JSON) ──┐
+mecha.ads (ZON) ──┐
                         ├─► schema validation ──► TargetProfile (tipado, Zig)
-mecha.gds (YAML/JSON) ──┘                              │
+mecha.gds (ZON) ──┘                              │
                                                       ▼
                                             capability resolution
                                                       │
