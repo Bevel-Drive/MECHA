@@ -1,0 +1,26 @@
+* text=auto eol=lf
+
+# C, Zig, Lua, Markdown: sempre LF. CRLF em .S quebra assembler de alvo.
+*.c      text eol=lf
+*.h      text eol=lf
+*.zig    text eol=lf
+*.zon    text eol=lf
+*.lua    text eol=lf
+*.md     text eol=lf
+*.ads    text eol=lf
+*.gds    text eol=lf
+*.ld     text eol=lf
+*.S      text eol=lf
+*.s      text eol=lf
+*.yml    text eol=lf
+
+# Binarios: nunca normalizar
+*.png    binary
+*.bin    binary
+*.gba    binary
+*.elf    binary
+
+# Linguist: o projeto e majoritariamente C e Zig; docs nao dominam o grafico.
+docs/**      linguist-documentation
+prompts/**   linguist-documentation
+*.zon        linguist-language=Zig

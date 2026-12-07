@@ -50,6 +50,10 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- `docs/conventions/git-workflow.md` + `.gitattributes` + `.github/workflows/mirror.yml` —
+  topologia GitHub (central) / Codeberg (espelho), push duplo, politica de autoria e
+  espelhamento continuo.
+
 - `docs/plans/roadmap-senior.md` — 9 tarefas de 1+ semana, grafo de dependencias,
   criterio de aceitacao comum e sinais de slop por tarefa.
 - `prompts/codex/S1..S4` — prompts prontos para agentes externos (caps, conformidade,

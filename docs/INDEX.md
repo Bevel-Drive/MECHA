@@ -90,6 +90,7 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `docs/conventions/coding-style-c.md` | C99 freestanding: o que é proibido e por quê |
 | `docs/conventions/coding-style-zig.md` | Zig host-only |
 | `docs/conventions/repo-layout.md` | árvore do repositório e fronteiras entre camadas |
+| `docs/conventions/git-workflow.md` | remotos GitHub+Codeberg, autoria de commit, espelhamento |
 | `docs/conventions/ai-workflow.md` | as 5 travas anti-slop |
 | `docs/conventions/ai-failure-library.md` | erros reais já cometidos, com a regra que os impede |
 

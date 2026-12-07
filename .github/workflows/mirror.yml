@@ -1,0 +1,66 @@
+name: mirror
+
+# Espelha o GitHub (central) para o Codeberg (copia).
+# Requer o secret CODEBERG_SSH_KEY (chave privada de deploy key com escrita no Codeberg).
+# Norma: docs/conventions/git-workflow.md §7
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: mirror
+  cancel-in-progress: false
+
+jobs:
+  to-codeberg:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dependencia declarada?
+        id: guard
+        env:
+          KEY: ${{ secrets.CODEBERG_SSH_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then
+            echo "::notice::CODEBERG_SSH_KEY ausente — espelho desativado"
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.enabled == 'true'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Configurar chave
+        if: steps.guard.outputs.enabled == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "${{ secrets.CODEBERG_SSH_KEY }}" > ~/.ssh/codeberg
+          chmod 600 ~/.ssh/codeberg
+          ssh-keyscan codeberg.org >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Espelhar branches e tags
+        if: steps.guard.outputs.enabled == 'true'
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/codeberg -o IdentitiesOnly=yes
+        run: |
+          git remote add codeberg git@codeberg.org:Beveldrive/mecha.git
+          git push --prune codeberg \
+            "refs/remotes/origin/*:refs/heads/*" \
+            "refs/tags/*:refs/tags/*"
+
+      - name: Provar que o espelho aponta para o mesmo commit
+        if: steps.guard.outputs.enabled == 'true'
+        env:
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/codeberg -o IdentitiesOnly=yes
+        run: |
+          remote_head=$(git ls-remote codeberg refs/heads/main | cut -f1)
+          local_head=$(git rev-parse HEAD)
+          echo "github=$local_head codeberg=$remote_head"
+          test "$remote_head" = "$local_head"
