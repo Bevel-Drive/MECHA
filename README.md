@@ -36,6 +36,8 @@ honesto de implementação.
 | Decisões (ADRs) | [`docs/adr/`](docs/adr) |
 | Regras de código | [`docs/conventions/`](docs/conventions) |
 | Plano de 3 semanas | [`docs/plans/3-semanas.md`](docs/plans/3-semanas.md) |
+| Roadmap de tarefas senior | [`docs/plans/roadmap-senior.md`](docs/plans/roadmap-senior.md) |
+| Prompts prontos para agentes | [`prompts/codex/`](prompts/codex) |
 | Regras para IA | [`AGENTS.md`](AGENTS.md) |
 
 ## Começando

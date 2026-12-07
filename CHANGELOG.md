@@ -50,6 +50,12 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- `docs/plans/roadmap-senior.md` — 9 tarefas de 1+ semana, grafo de dependencias,
+  criterio de aceitacao comum e sinais de slop por tarefa.
+- `prompts/codex/S1..S4` — prompts prontos para agentes externos (caps, conformidade,
+  RAL host, pipeline de assets), cada um com lista fechada de arquivos e checklist de
+  auditoria.
+
 - `src/build/plan.zig` + `src/build/resolver.zig` + `tools/plan.zig` — `zig build plan
   -Dtarget-id=<id> [-Dprofile=...]` resolve `.ads`+`.gds` em `ToolchainPlan` e imprime ZON.
   Resolver e funcao pura (sem filesystem/PATH/glob); 4 invariantes verificadas antes de

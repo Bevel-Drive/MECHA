@@ -113,6 +113,8 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `prompts/auditor-system.md` | system prompt do auditor adversarial (sessão separada) |
 | `prompts/task-template.md` | template de tarefa com lista fechada de arquivos |
 | `prompts/calibration/` | tarefas que medem se um prompt é bom |
+| `prompts/codex/` | prompts prontos para agentes externos (tarefas S1-S4) |
+| `docs/plans/roadmap-senior.md` | roadmap de tarefas de 1+ semana, com dependencias |
 
 ---
 
