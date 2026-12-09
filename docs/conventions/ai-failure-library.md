@@ -120,6 +120,23 @@ Formato:
   a pergunta nunca e "qual a melhor ferramenta?", e "qual a melhor ferramenta **dentro da
   stack**?".
 
+## F-008 — `.gitignore` com `build/` escondeu todo o codigo do build
+
+- **Sintoma:** o CI no GitHub falhou na primeira execucao com
+  `unable to load "mecha_build.zig": FileNotFound`. O repositorio publicado nao tinha
+  `src/build/` — nem `model.zig`, nem `resolver.zig`, nem o validador.
+- **Causa raiz:** a regra `build/` do `.gitignore` **nao esta ancorada**: casa com qualquer
+  diretorio chamado `build` em qualquer nivel, incluindo `src/build/`. Localmente tudo
+  funcionava porque os arquivos existiam no disco; o `git` simplesmente nunca os viu.
+- **Regra que faltava:** "padrao de `.gitignore` que casa com nome de diretorio de codigo
+  precisa de ancora de raiz (`/build/`)."
+- **O que impede a repeticao:** padroes ancorados + job `stack` que compara disco com
+  `git ls-files` para `*.zig`, `*.c`, `*.h`, `*.S` e `*.zon`.
+- **Detectado por:** CI do repositorio remoto, no primeiro push. **Nao** pela suite local,
+  que roda no disco e nao no que foi versionado.
+- **Licao:** suite local verde nao prova nada sobre o conteudo do repositorio. E preciso um
+  teste que olhe o que o git realmente tem.
+
 ## Estatística
 
 | Origem | Quantidade |
@@ -129,6 +146,7 @@ Formato:
 | Erro de documentação (referência/exemplo) | 2 |
 | Erro de processo evitado em revisão | 1 |
 | Violacao de premissa de stack (F-007) | 1 |
+| Arquivo de codigo fora do git (F-008) | 1 |
 
 Nenhum desses erros chegou a `main` em estado quebrado — o que e o argumento a favor das
 travas: **validador + compilacao `-pedantic` + auditoria de referencias** pegam a maior parte

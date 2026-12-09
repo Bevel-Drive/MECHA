@@ -25,6 +25,19 @@ jobs:
           fi
       - name: Guardo do build.zig
         run: zig build no-python
+      - name: Todo fonte do repositorio esta versionado
+        run: |
+          set -e
+          missing=""
+          while IFS= read -r f; do
+            git ls-files --error-unmatch "$f" >/dev/null 2>&1 || missing="$missing$f\n"
+          done < <(find src tools tests targets -type f \
+                     \( -name "*.zig" -o -name "*.c" -o -name "*.h" -o -name "*.S" -o -name "*.zon" \))
+          if [ -n "$missing" ]; then
+            printf "arquivos no disco que nao estao no git:\\n$missing"
+            echo "::error::arquivo fonte nao versionado (ver F-008 em ai-failure-library.md)"
+            exit 1
+          fi
 
   validate:
     runs-on: ubuntu-latest

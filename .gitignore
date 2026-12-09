@@ -1,8 +1,10 @@
-# Artefatos de build
-build/
-zig-out/
-.zig-cache/
-zig-cache/
+# Artefatos de build — ANCORADOS na raiz pelo "/" inicial.
+# Sem a ancora, "build/" casa com src/build/ e o codigo do build some do repositorio.
+# Ver docs/conventions/ai-failure-library.md F-008.
+/build/
+/zig-out/
+/.zig-cache/
+/zig-cache/
 
 # Objetos e binários
 *.o
