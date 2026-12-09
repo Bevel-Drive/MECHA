@@ -41,20 +41,44 @@ para "consertar" isso.
 
 ## 3. Autoria de commit
 
-O repositório pertence à **organização**; o commit pertence a uma **pessoa**.
+O repositorio pertence a **organizacao**; o commit pertence a uma **pessoa**.
+
+### 3.1 Um commit tem UM autor — e o espelho exige que seja o mesmo
+
+Nao existe "e-mail do GitHub" e "e-mail do Codeberg". O commit carrega um unico campo de
+autor; se os dois hosts recebem bytes diferentes, o hash diverge e o espelho deixa de ser
+espelho. Portanto:
+
+> **Um e-mail, verificado nas duas contas.**
+
+E-mail canonico do projeto: `bruno@beveldrive.com.br` (dominio da empresa), verificado em
+GitHub **e** Codeberg.
+
+```sh
+# em ambos os hosts: Settings -> Emails -> Add email -> verified
+git config --local user.name  "Bruno Dias"
+git config --local user.email "bruno@beveldrive.com.br"
+```
+
+Nao use `includeIf` por host para trocar de identidade: um dia o clone do Codeberg sera o
+que tem o commit, e a historia diverge sem ninguem perceber.
+
+### 3.2 Regras
 
 - O e-mail do commit precisa estar **verificado** na conta do autor (GitHub e Codeberg),
-  senão o commit aparece como não atribuído.
-- Para não expor e-mail pessoal, use o endereço noreply do GitHub:
-  `<ID>+<usuario>@users.noreply.github.com` (em Settings → Emails).
-- Proibido commitar com identidade de placeholders (`bootstrap@local`, `mecha@mecha`).
-  Histórico com autoria falsa é reescrito antes do primeiro push público — depois disso,
-  reescrever histórico público exige aviso à comunidade.
+  senao o commit aparece como nao atribuido.
+- Proibido commitar com identidade de placeholder (`bootstrap@local`, `mecha@mecha`).
+  Historico com autoria falsa e reescrito **antes** do primeiro push publico — depois,
+  reescrever historico publico exige aviso a comunidade.
+- Para nao expor e-mail pessoal, o GitHub oferece
+  `<ID>+<usuario>@users.noreply.github.com`. Se adotar, ele passa a ser o e-mail canonico
+  do projeto — nao troque depois.
 
-Verificação antes de publicar:
+Verificacao antes de publicar:
 
 ```sh
 git log --format='%an <%ae>' | sort | uniq -c   # todo e-mail tem que ser de gente real
+git log --format='%an <%ae> | %cn <%ce>' | sort -u   # autor e committer coerentes
 ```
 
 ## 4. Branch `main`
@@ -96,7 +120,12 @@ Regras do espelho:
 
 1. Force-push é permitido **no espelho**, nunca no central.
 2. Tags são espelhadas; releases no Codeberg são opcionais e manuais.
-3. Se o espelho divergir, a verdade é o GitHub: `git push --mirror` a partir do central.
+3. Se o espelho divergir, a verdade é o GitHub. Reespelhe com **refspecs explícitos**,
+nunca `git push --mirror` (que empurraria refs locais como `refs/original/*`):
+   ```sh
+   git push --prune --force codeberg \
+     "refs/remotes/origin/*:refs/heads/*" "refs/tags/*:refs/tags/*"
+   ```
 4. Nunca commitar no Codeberg. PR no espelho é fechado com link para o do GitHub.
 
 ## 8. Antes do primeiro push público (checklist único)
