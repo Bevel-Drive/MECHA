@@ -50,7 +50,7 @@ jobs:
         env:
           GIT_SSH_COMMAND: ssh -i ~/.ssh/codeberg -o IdentitiesOnly=yes
         run: |
-          git remote add codeberg git@codeberg.org:Beveldrive/mecha.git
+          git remote add codeberg git@codeberg.org:Beveldrive/MECHA.git
           git push --prune codeberg \
             "refs/remotes/origin/*:refs/heads/*" \
             "refs/tags/*:refs/tags/*"

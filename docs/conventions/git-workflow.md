@@ -7,8 +7,8 @@
 
 | Papel | Host | Repositório | Escrita |
 |---|---|---|---|
-| **Central** | GitHub | `bevel-drive/mecha` (organização) | PRs; `main` protegida |
-| **Espelho** | Codeberg | `Beveldrive/mecha` (usuário) | somente espelho; sem PR |
+| **Central** | GitHub | `Bevel-Drive/MECHA` (organização) | PRs; `main` protegida |
+| **Espelho** | Codeberg | `Beveldrive/MECHA` (usuário) | somente espelho; sem PR |
 
 **Regra:** issues, PRs, releases, CI e discussão acontecem **só no GitHub**. O Codeberg é
 uma cópia de leitura — existe para resiliência e para quem prefere a forja aberta, não para
@@ -19,17 +19,17 @@ dividir a comunidade em dois lugares.
 Um único remoto `origin` com **duas URLs de push**: `git push` publica nos dois hosts.
 
 ```sh
-git remote add origin git@github.com:bevel-drive/mecha.git
-git remote set-url --add --push origin git@github.com:bevel-drive/mecha.git
-git remote set-url --add --push origin git@codeberg.org:Beveldrive/mecha.git
+git remote add origin git@github.com:Bevel-Drive/MECHA.git
+git remote set-url --add --push origin git@github.com:Bevel-Drive/MECHA.git
+git remote set-url --add --push origin git@codeberg.org:Beveldrive/MECHA.git
 git remote -v          # deve mostrar origin com 3 linhas (1 fetch, 2 push)
 ```
 
 Push para um host só, quando necessário:
 
 ```sh
-git push git@codeberg.org:Beveldrive/mecha.git main
-git push git@github.com:bevel-drive/mecha.git main
+git push git@codeberg.org:Beveldrive/MECHA.git main
+git push git@github.com:Bevel-Drive/MECHA.git main
 ```
 
 **Por que não dois remotos?** Porque `git push` sem argumento escolheria um só, e alguém vai
