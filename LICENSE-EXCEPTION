@@ -1,8 +1,8 @@
 # MECHA Game Exception — Version 1.0
 
-> **Status: proposta, ainda não em vigor.** Torna-se efetiva quando `LICENSE`, os headers dos
-> arquivos e `CONTRIBUTING.md` forem atualizados de forma consistente. Ver
-> `docs/adr/0005-licenciamento.md`.
+> **Status: em vigor desde 2026-12-09** (ADR 0005, aceito). Obrigatória para todo arquivo
+> fonte — ver `CONTRIBUTING.md` §6 e o job `licenses` da CI. A redação ainda passa por
+> revisão jurídica; ajustes futuros não retroagem para obras já distribuídas.
 >
 > Não é parecer jurídico. Revisão por advogado de PI é recomendada antes do primeiro release
 > público.

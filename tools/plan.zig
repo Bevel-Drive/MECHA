@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — `mecha plan`: resolve um alvo em `ToolchainPlan` e imprime.
 //!
 //! Uso:

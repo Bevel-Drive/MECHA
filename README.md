@@ -106,6 +106,23 @@ Editor visual · emulador · backend de CPU · SDK proprietário · 3D em hardwa
 
 ## Licença
 
-GPL-3.0-or-later, com **exceção para jogos** em avaliação — leia
-[`docs/adr/0005-licenciamento.md`](docs/adr/0005-licenciamento.md) antes de distribuir
-qualquer coisa feita com MECHA.
+**GPL-3.0-or-later + MECHA Game Exception 1.0.**
+
+Em duas linhas, que é o que todo mundo quer saber:
+
+- **O framework é copyleft.** Se você modificar o MECHA, sua modificação precisa ser pública.
+- **Jogos feitos com MECHA podem ser comerciais.** A exceção (`LICENSE-EXCEPTION`) permite
+  distribuir o jogo sob os termos que você quiser, inclusive proprietários e com preço.
+
+```
+SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
+```
+
+O nome e o logotipo **não** são licenciados junto com o código: ver
+[`TRADEMARK.md`](TRADEMARK.md) (inclui a regra do selo "MECHA-compatible", que exige
+conformidade nível 2 verificável).
+
+Racional completo, incluindo por que não LGPL e por que não MPL:
+[`docs/adr/0005-licenciamento.md`](docs/adr/0005-licenciamento.md).
+
+Pendente: revisão da redação por advogado de PI e registro no INPI sob o CNPJ da Bevel Drive.

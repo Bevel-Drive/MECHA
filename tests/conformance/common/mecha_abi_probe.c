@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — sonda de ABI, parte portatil. Ver docs/specs/abi-probe.md */
 #include "mecha_abi_probe.h"
 

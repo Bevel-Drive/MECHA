@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 // MECHA — alvo Game Boy Advance.
 // Norma: docs/specs/ads-spec.md · Schema: src/build/model.zig (ADR 0008)
 .{

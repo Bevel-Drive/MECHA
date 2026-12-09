@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — build de host.
 //!
 //! Norma: docs/adr/0004-zig-host-only.md e docs/adr/0007-gerar-build-nao-implementar.md

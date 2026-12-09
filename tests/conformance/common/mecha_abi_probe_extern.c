@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — sonda de ABI, unidade de traducao separada.
  *
  * Existe para provar que o ABI de chamada atravessa fronteira de TU: se o

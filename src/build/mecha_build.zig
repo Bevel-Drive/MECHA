@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — raiz do modulo `mecha_build` (host, Zig).
 //!
 //! Um unico modulo para toda a camada de build. Ferramentas importam `mecha_build` e

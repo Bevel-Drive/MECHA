@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — `ToolchainPlan`: contrato entre resolucao e execucao.
 //!
 //! Norma: docs/specs/build-plan.md e docs/adr/0007-gerar-build-nao-implementar.md

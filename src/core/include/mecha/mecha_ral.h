@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — Runtime Adaptation Layer: contrato unico entre core e alvo.
  *
  * Regras (docs/02-arquitetura.md §3, docs/adr/0003-ral-link-time.md):

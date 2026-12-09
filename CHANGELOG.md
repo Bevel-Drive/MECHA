@@ -50,6 +50,16 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- **Licença adotada:** GPL-3.0-or-later + MECHA Game Exception 1.0 (ADR 0005 aceito).
+  Framework copyleft; jogos podem ser comerciais.
+- `TRADEMARK.md` — política de marca, incluindo o selo "MECHA-compatible", que exige
+  conformidade nível 2 verificável.
+- `LICENSE-EXCEPTION` v1.0 — definições de fronteira (Runtime / Tools / Independentes),
+  grant, condições e permissão adicional de Installation Information.
+- Headers SPDX na expressão
+  `GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0` em todos os
+  `.c/.h/.S/.zig/.lua/.ads/.gds`; o job `licenses` falha sem header.
+- `CONTRIBUTING.md` §6 reescrito: inbound nomeado, DCO, header obrigatório, marca.
 - `docs/conventions/git-workflow.md` + `.gitattributes` + `.github/workflows/mirror.yml` —
   topologia GitHub (central) / Codeberg (espelho), push duplo, politica de autoria e
   espelhamento continuo.

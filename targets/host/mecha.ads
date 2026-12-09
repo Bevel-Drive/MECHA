@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 // MECHA — alvo host (PC de desenvolvimento).
 // Norma: docs/specs/ads-spec.md · Schema: src/build/model.zig (ADR 0008)
 .{

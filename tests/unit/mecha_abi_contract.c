@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — contrato da MSL (mecha.abi/1). Roda no host e compila (nao linka)
  * em qualquer alvo. docs/specs/afi-spec.md R1..R14.
  *

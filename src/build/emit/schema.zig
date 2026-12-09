@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — emissor de JSON Schema a partir dos tipos Zig.
 //!
 //! Norma: docs/adr/0008-formatos-e-stack-fechada.md

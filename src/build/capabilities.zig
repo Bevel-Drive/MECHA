@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — vocabulario FECHADO de capabilities.
 //!
 //! Norma: docs/adr/0006-capability-fail-fast.md

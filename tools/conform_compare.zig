@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — `mecha conform-compare`: compara o relatorio binario da sonda de ABI
 //! com `expected.zon`.
 //!

@@ -1,7 +1,8 @@
 # ADR 0005 — Licenciamento: GPLv3 + MECHA Game Exception
 
-**Status:** proposto — **aguarda decisão do mantenedor** (bloqueia o primeiro release público)
-**Decisores:** dono do projeto · **Specs afetadas:** `CONTRIBUTING.md`, headers de arquivo
+**Status:** **aceito** — opção 1 aprovada pelo dono do projeto em 2026-12-09
+**Decisores:** dono do projeto (Bevel Drive) · **Specs afetadas:** `CONTRIBUTING.md`, `TRADEMARK.md`, headers de arquivo
+**Pendência:** revisão da redação por advogado de PI antes do primeiro release público. Aprovar o texto não é aprovar a redação final; mudanças de redação exigem novo ADR e não retroagem.
 
 ---
 
@@ -162,7 +163,25 @@ modelo de negócio dele; (b) a FSF publicar uma exceção canônica de engine; (
 se mostrar problemático em ferramentas de auditoria — nesse caso trocar só o header, não a
 licença.
 
-## 10. Aviso
+## 10. Registro de aprovacao
+
+Aprovado em 2026-12-09 pelo dono do projeto (Bevel Drive): **opcao 1**, `GPL-3.0-or-later`
++ MECHA Game Exception.
+
+O que a aprovacao autoriza, e o que ela nao autoriza:
+
+| Autoriza | Nao autoriza |
+|---|---|
+| Marcar este ADR como `aceito` | Considerar a redacao final |
+| Adotar headers SPDX no repositorio | Prometer a excecao a terceiros em contrato |
+| Publicar o repositorio com `LICENSE-EXCEPTION` | Fazer o primeiro release sem revisao juridica |
+| Coletar contribuicoes sob inbound nomeado | Dispensar o DCO |
+
+Pendencia de terceiro: registro do projeto em PI no INPI, sob o CNPJ da Bevel Drive.
+Enquanto o registro nao existe, o direito autoral ja vale (e automatico desde a criacao),
+mas a posicao contra terceiros fica mais fraca.
+
+## 11. Aviso
 
 Este documento é análise técnica de engenharia, não parecer jurídico. A redação de
 `LICENSE-EXCEPTION` deve ser revisada por advogado de propriedade intelectual antes do

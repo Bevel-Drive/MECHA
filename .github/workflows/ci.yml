@@ -139,6 +139,32 @@ jobs:
              -Isrc/core/include -Itargets/gba/generated -Itests/conformance/common \
              -c tests/conformance/common/mecha_abi_probe.c -o /tmp/probe_gba.o
 
+  licenses:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Todo fonte declara a licenca do projeto
+        run: |
+          set -e
+          expected="SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0"
+          missing=""
+          for f in $(git ls-files "*.c" "*.h" "*.S" "*.s" "*.zig" "*.lua" "*.ads" "*.gds"); do
+            if ! head -5 "$f" | grep -qF "$expected"; then
+              missing="$missing$f"$'\n'
+            fi
+          done
+          if [ -n "$missing" ]; then
+            printf 'sem header SPDX da excecao:\n%s' "$missing"
+            echo '::error::arquivo sem header — ver CONTRIBUTING.md 6.3'
+            exit 1
+          fi
+          echo 'ok: todos os fontes declaram a licenca'
+      - name: Licenca e marca existem e sao coerentes
+        run: |
+          test -f LICENSE -a -f LICENSE-EXCEPTION -a -f TRADEMARK.md
+          grep -q "MECHA Game Exception" LICENSE-EXCEPTION
+          grep -q "GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0" CONTRIBUTING.md
+
   naming:
     runs-on: ubuntu-latest
     steps:

@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — MECHA Source-Level ABI (mecha.abi/1).
  *
  * Norma: docs/specs/abi-spec.md

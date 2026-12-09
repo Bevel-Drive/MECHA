@@ -79,7 +79,8 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `docs/adr/0002-hardware-como-dado.md` | hardware vive em `.ads`/`.gds`, não em `#ifdef` |
 | `docs/adr/0003-ral-link-time.md` | uma `const mecha_ral_t` por binário, resolvida no link |
 | `docs/adr/0004-zig-host-only.md` | Zig só no host: build, ferramentas, testes |
-| `docs/adr/0005-licenciamento.md` | GPL-3.0 + exceção para jogos (**proposto — pendente**) |
+| `docs/adr/0005-licenciamento.md` | GPL-3.0 + MECHA Game Exception (**aceito**) |
+| `TRADEMARK.md` | política de marca e selo "MECHA-compatible" |
 | `docs/adr/0006-capability-fail-fast.md` | capability ausente é erro de build, não degradação |
 | `docs/adr/0007-gerar-build-nao-implementar.md` | gerar `build.ninja`; nunca implementar DAG/cache |
 

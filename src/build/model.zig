@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — modelo tipado e validacao de `.ads` / `.gds`.
 //!
 //! Norma: docs/specs/ads-spec.md e docs/specs/gds-spec.md

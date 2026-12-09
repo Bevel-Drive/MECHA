@@ -50,16 +50,51 @@ docs(adr): aceita ADR 0006 sobre fail-fast de capability
 
 Um commit = uma intenção. Commit com "e também" no corpo → dividir.
 
-## 6. Assinatura
+## 6. Licença, inbound e assinatura
 
-Todo commit exige `Signed-off-by` (DCO). `git commit -s`.
+### 6.1 O que você está outorgando
+
+O projeto é licenciado sob **GPL-3.0-or-later com a MECHA Game Exception 1.0**
+(`LICENSE` + `LICENSE-EXCEPTION`).
+
+A exceção de jogo só vale para um trabalho se **todos** os detentores de copyright a tiverem
+outorgado. Por isso o inbound é explícito e não negociável:
+
+> **Ao submeter uma contribuição, você a licencia sob
+> `GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0`, incluindo a permissão
+> adicional descrita em `LICENSE-EXCEPTION` §2 e §4.**
+
+Isso é o modelo *inbound = outbound*. Você mantém o copyright da sua contribuição; você está
+concedendo a mesma licença sob a qual o projeto é distribuído.
+
+### 6.2 DCO
+
+Todo commit exige `Signed-off-by` (Developer Certificate of Origin 1.1). `git commit -s`:
 
 ```
 Signed-off-by: Nome <email@exemplo.com>
 ```
 
-Ao assinar, você declara ter direito de submeter o código sob a licença do projeto
-(GPL-3.0-or-later + exceção de jogo, ver ADR 0005).
+O DCO afirma que você tem o direito de submeter o código **sob a licença indicada no
+repositório** — que é a expressão acima, não "GPLv3" genérica. Ler o DCO inteiro leva 2
+minutos e está em <https://developercertificate.org/>.
+
+Não usamos CLA. Se um dia houver contribuição corporativa que exija outorga formal, isso
+entrará como ADR novo, com aviso público — não retroativamente.
+
+### 6.3 Header obrigatório em arquivo novo
+
+```c
+/* SPDX-FileCopyrightText: 2026 Bevel Drive */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
+```
+
+Em Zig e Lua, `//` em vez de `/* */`. Em `.ads`/`.gds`, a mesma linha `//` no topo.
+O job `licenses` da CI recusa PR sem isso. Não altere a expressão SPDX: ela é o contrato.
+
+### 6.4 Nome e marca
+
+A licença não licencia a marca. Leia `TRADEMARK.md` antes de publicar fork, site ou pacote.
 
 ## 7. O que não aceitamos
 

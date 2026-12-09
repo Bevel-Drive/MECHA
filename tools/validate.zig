@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — `mecha validate`: valida todos os `.ads` e `.gds` do repositorio.
 //!
 //! O schema E o tipo Zig (src/build/model.zig, ADR 0008). Sem dependencia externa.

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — resolucao de `.ads` + `.gds` em `ToolchainPlan`.
 //!
 //! Norma: docs/specs/build-plan.md §3 e §4

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 // MECHA — alvo Sega Mega Drive / Genesis.
 // Norma: docs/specs/ads-spec.md, docs/specs/abi-m68k-bare.md
 // Schema: src/build/model.zig (ADR 0008)

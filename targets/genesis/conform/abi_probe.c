@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
 /* MECHA — sonda de ABI, transporte do alvo Sega Genesis.
  *
  * Nao existe stdout no Genesis. O relatorio vai para a SRAM do cartucho, que o

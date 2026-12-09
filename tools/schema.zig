@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
 //! MECHA — `mecha schema emit`: gera JSON Schema a partir de src/build/model.zig.
 //!
 //! Uso: mecha-schema [diretorio-de-saida]   (default: build/schema)
