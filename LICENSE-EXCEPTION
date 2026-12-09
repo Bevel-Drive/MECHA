@@ -1,47 +1,115 @@
-# MECHA Game Exception — RASCUNHO
+# MECHA Game Exception — Version 1.0
 
-> **Status: rascunho, não aprovado.** Ver `docs/adr/0005-licenciamento.md`.
-> Não distribua nada sob esta exceção até a aprovação formal.
-
-Este arquivo é uma **exceção adicional** à GNU General Public License versão 3
-(`LICENSE`). Ele não substitui a GPLv3; ele acrescenta permissões.
+> **Status: proposta, ainda não em vigor.** Torna-se efetiva quando `LICENSE`, os headers dos
+> arquivos e `CONTRIBUTING.md` forem atualizados de forma consistente. Ver
+> `docs/adr/0005-licenciamento.md`.
+>
+> Não é parecer jurídico. Revisão por advogado de PI é recomendada antes do primeiro release
+> público.
 
 ---
 
-## Texto proposto
+## Texto
 
-> **MECHA Game Exception, versão 1.0**
->
-> Como exceção especial, os licenciantes do MECHA concedem permissão adicional para
-> **linkar** ou **combinar** o MECHA com componentes independentes e distribuir o
-> executável resultante sob os termos de sua escolha, incluindo termos proprietários,
-> desde que:
->
-> **(a)** o código-fonte do MECHA, incluindo quaisquer modificações, permaneça disponível
-> sob os termos da GNU GPL v3 ou posterior, conforme requerido pela licença original;
->
-> **(b)** esta exceção **não** se aplique a nenhuma porção do MECHA que seja, por si só,
-> uma biblioteca de propósito geral independente (por exemplo, uma biblioteca de terceiros
-> incorporada), a qual permanece regida por sua própria licença;
->
-> **(c)** o executável não seja apresentado como uma versão oficial do MECHA nem use a
-> marca do projeto de forma enganosa;
->
-> **(d)** esta exceção não se estenda a obras que incorporem o MECHA por outros meios que
-> não a linkagem ou combinação descritas acima.
+**MECHA Game Exception, Version 1.0**
 
-## Notas para o mantenedor-chefe
+As a special exception to the GNU General Public License, version 3 or (at your option) any
+later version ("GPLv3"), the copyright holders of MECHA grant you the following additional
+permissions under section 7 of GPLv3.
 
-1. **Por que existe:** sem esta exceção, todo jogo feito com MECHA herdaria GPLv3, inviável
-   para jogos comerciais independentes. É a mesma razão da *GCC Runtime Library Exception*.
-2. **Por que não LGPL puro:** LGPL permite relinkagem pelo usuário, o que é impraticável em
-   um cartucho de GBA assinado. A exceção é mais clara para o caso de uso.
-3. **Compatibilidade:** GPLv3 §7 permite exceções adicionais. A exceção não pode impor
-   restrições além das da GPLv3 sobre o código do MECHA.
-4. **Antes de publicar:** revisão jurídica. Este texto é um rascunho técnico, não parecer
-   legal.
-5. **Alternativa, se preferir simplicidade:** `LGPL-3.0-or-later` em `src/core` e
-   `src/ral/*`, `GPL-3.0-or-later` em `src/build`, `src/tool`, `schemas`.
-6. **Contribuições:** exigir DCO (`CONTRIBUTING.md` §6). A exceção é outorgada pelo
-   licenciante; todo contribuidor precisa outorgá-la também, ou a exceção não se aplica à
-   contribuição dele. Considere CLA leve para esse fim.
+### 1. Definitions
+
+**"MECHA Runtime"** means the files located in `src/core/` and `targets/*/ral/` of the MECHA
+distribution, together with any modified versions of those files.
+
+**"MECHA Tools"** means all other files of the MECHA distribution, including but not limited
+to `src/build/`, `src/tool/`, `src/lua/`, `docs/`, and the specification of the `.ads` and
+`.gds` description formats.
+
+**"Independent Modules"** means software, assets, scripts and data that are not derived from
+the MECHA Runtime, including without limitation your game's own source code, its artwork,
+audio, level data, and any scripts it contains.
+
+**"The Game"** means an executable or other binary form produced by combining the MECHA
+Runtime with Independent Modules, together with the Independent Modules it contains, where the
+purpose of that combination is to run a game or other interactive application for end users.
+
+### 2. Grant
+
+You may link, combine and distribute the MECHA Runtime with Independent Modules to produce
+The Game, and distribute The Game under terms of your choosing, including proprietary terms,
+without those terms extending to the MECHA Runtime or the MECHA Tools.
+
+This permission applies only to the production and distribution of The Game. It does not
+apply to the distribution of the MECHA Runtime or the MECHA Tools themselves, or of a modified
+version of them, as a development framework or software development kit for third parties;
+such distribution is governed by GPLv3 together with this exception, unmodified.
+
+### 3. Conditions
+
+**3.1 Source availability of the framework.** You must keep the MECHA Runtime and the MECHA
+Tools, including any modifications you make to them, available in source form under GPLv3
+together with this exception. This condition applies to the framework; it does not apply to
+Independent Modules.
+
+**3.2 No relicensing of the framework.** You may not distribute the MECHA Runtime or the MECHA
+Tools, or a modified version of them, under terms other than GPLv3 with this exception.
+
+**3.3 Independence.** This exception does not extend to any third-party component included in
+the MECHA distribution, which remains governed by its own license.
+
+**3.4 No trademark grant.** This exception grants no rights to the "MECHA" name, logo or other
+marks. See `TRADEMARK.md`. Do not present The Game as an official MECHA product without
+written permission.
+
+### 4. Installation Information (additional permission)
+
+As an additional permission under section 7 of GPLv3, you are not required to convey
+"Installation Information" as described in section 6 of GPLv3 in connection with The Game,
+beyond what is necessary to install and run The Game on the platform for which it was
+distributed.
+
+### 5. Irrevocability
+
+These permissions are granted by the copyright holders of MECHA and may not be revoked for
+any work already distributed under them.
+
+### 6. Scope
+
+This exception does not modify GPLv3 in any other respect. Where this exception conflicts with
+GPLv3, it prevails only to the extent of the permissions granted in sections 2 and 4.
+
+---
+
+## Como adotar (checklist técnico)
+
+1. `LICENSE` permanece a GPLv3 canônica, com uma linha no topo apontando para este arquivo.
+2. Todo arquivo-fonte recebe o header SPDX (ver §Formato abaixo).
+3. `CONTRIBUTING.md` declara explicitamente o **inbound**: contribuições entram sob
+   `GPL-3.0-or-later WITH MECHA Game Exception 1.0`, e o DCO (`git commit -s`) afirma isso.
+4. `README.md` explica em 3 linhas: "framework GPLv3; jogos feitos com ele podem ser
+   comerciais".
+5. `TRADEMARK.md` criado (política de nome).
+6. CI verifica que todo `.c`, `.h`, `.S`, `.zig`, `.lua` tem `SPDX-License-Identifier`.
+
+## Formato do header
+
+```c
+/* SPDX-FileCopyrightText: 2026 Bevel Drive */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
+```
+
+`AdditionRef-` é o mecanismo do SPDX 3.0 para exceção customizada. Ferramentas que só
+implementam a gramática SPDX 2.3 podem emitir aviso; nesse caso a alternativa aceita é
+`SPDX-License-Identifier: GPL-3.0-or-later` e a exceção referenciada apenas neste arquivo.
+Escolha uma forma e mantenha em todo o repositório.
+
+## Por que não há cláusula de "não concorrência"
+
+Seria a primeira coisa que alguém tentaria escrever: "esta exceção não vale para quem fizer um
+framework concorrente". **Não é permitido.** O §7 da GPLv3 autoriza apenas *permissões
+adicionais*; condições que restringem uso além da GPLv3 tornam a exceção inválida e podem
+contaminar o entendimento da licença inteira.
+
+O que se faz é o oposto: **limitar o escopo da permissão** (§2, segundo parágrafo). Fora do
+escopo, aplica-se a GPLv3 pura — e a GPLv3 já impede distribuição fechada do framework.

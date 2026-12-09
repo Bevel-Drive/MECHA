@@ -1,60 +1,170 @@
-# ADR 0005 — Licenciamento: GPL-3.0 com exceção para jogos
+# ADR 0005 — Licenciamento: GPLv3 + MECHA Game Exception
 
-**Status:** proposto — **bloqueia o primeiro contribuidor externo** · **Decisores:** dono do projeto
+**Status:** proposto — **aguarda decisão do mantenedor** (bloqueia o primeiro release público)
+**Decisores:** dono do projeto · **Specs afetadas:** `CONTRIBUTING.md`, headers de arquivo
 
-## Contexto
-A intenção declarada é GPL-3.0. Três consequências precisam ser encaradas antes de publicar:
+---
 
-1. **Jogos linkados ao runtime GPLv3 herdam GPLv3.** Como o MECHA gera binários que embutem
-   `mecha-core` e a RAL, todo jogo feito com MECHA teria que ser distribuído sob GPLv3 —
-   incompatível com a maioria dos modelos comerciais de jogos independentes. Isso reduz a
-   adoção drasticamente.
-2. **SDKs proprietários são incompatíveis.** Linkar GPLv3 com SDK da Nintendo/Sony/Microsoft
-   é vedado. O MECHA nunca poderá oficialmente suportar Switch/PS5/Xbox oficiais.
-3. **Assets e ferramentas.** Assets do usuário não são afetados pelo GPL; ferramentas são.
+## 1. O requisito
 
-## Decisão (proposta para aprovação)
-Adotar **GPL-3.0-or-later** para todo o repositório, **acrescido** da *MECHA Game Exception*
-(arquivo `LICENSE-EXCEPTION`), no espírito da *Classpath Exception* / *GCC Runtime Library
-Exception*:
+Palavras do dono do projeto:
 
-> "Como exceção especial, se você criar um binário executável combinando o MECHA com outros
-> componentes independentes, e distribuir esse binário, os licenciantes do MECHA concedem
-> permissão adicional para distribuir o binário resultante sob os termos de sua escolha,
-> desde que (a) o código-fonte do MECHA permaneça sob GPL-3.0-or-later conforme requerido, e
-> (b) a exceção não se aplique a porções do MECHA que sejam, por si, bibliotecas autônomas
-> de propósito geral."
+> "Qualquer desenvolvimento sobre esse framework seja público, mas que os jogos possam ser
+> comercializados normalmente."
 
-Alternativa, se preferir simplicidade a controle: `LGPL-3.0-or-later` no `src/core` + `src/ral`
-e `GPL-3.0-or-later` em `src/build`, `src/tool`, `docs`, `schemas`.
+Isso são **duas exigências simultâneas**, e elas apontam para licenças diferentes:
 
-Em ambos os casos: **nada de contribuição sem DCO/CLA**, e todo arquivo carrega
-`SPDX-License-Identifier: GPL-3.0-or-later` no topo.
+| Exigência | O que ela pede | Licença que atende |
+|---|---|---|
+| Framework público sempre | copyleft forte: modificação do framework volta para o público | GPL / AGPL / MPL |
+| Jogos comercializáveis | o jogo não pode herdar o copyleft | permissiva / exceção / file-level |
 
-## Consequências
-### Positivas
-- Projeto continua open source e *copyleft* no código da framework.
-- Jogos podem ser comerciais; o ecossistema cresce.
-- Compatível com GPLv3 no núcleo; nenhum contribuidor perde direitos sobre suas contribuições.
+GPL pura atende a primeira e **falha** a segunda. MIT atende a segunda e **falha** a primeira.
 
-### Negativas
-- Exceção exige redação jurídica cuidadosa (revisão por advogado recomendada antes do
-  primeiro release público).
-- Forks podem usar a exceção — é o preço de ser GPL.
-- SDKs fechados continuam fora, por decisão, não por acidente.
+## 2. Por que GPLv3 pura inviabiliza jogos comerciais
 
-### Neutras
-- O arquivo `LICENSE` do repositório é a GPLv3 canônica + `LICENSE-EXCEPTION` referenciada
-  no README.
+Um jogo MECHA é código C que inclui `<mecha/*.h>` e linka `mecha-core` estaticamente. Pela
+GPLv3, isso produz um *work based on the Program* (§5/§6). Consequência: o binário do jogo
+teria de ser distribuído sob GPLv3, com código-fonte incluído. Nenhum estúdio comercial
+aceita isso.
 
-## Alternativas consideradas
-| Alternativa | Motivo da rejeição (ou aceitação) |
+Não adianta argumentar "o jogo é output da ferramenta": o jogo não é *output* de um
+compilador, é **código-fonte compilado junto** com o runtime. A analogia com bison/yacc
+(que geram código com exceção) é justamente o que motiva a exceção.
+
+## 3. As quatro opções avaliadas
+
+| # | Opção | Framework mods públicas | Jogos fechados | Redação jurídica | Risco |
+|---|---|---|---|---|---|
+| 1 | **GPL-3.0-or-later + Game Exception** | ✅ forte (copyleft do framework inteiro) | ✅ | precisa (texto próprio) | redação imprecisa; precisa de disciplina de inbound |
+| 2 | LGPL-3.0-or-later no runtime + GPL-3.0-or-later nas tools | ✅ forte | ⚠️ | não (licenças padrão) | §4 exige permitir **relinkagem**; em cartucho assinado isso é impraticável e contestável |
+| 3 | MPL-2.0 em tudo | ⚠️ por arquivo | ✅ | não | quem quiser fechar o framework reescreve módulo a módulo em arquivos novos — o "copyleft de arquivo" tem esse furo estrutural |
+| 4 | GPL-3.0-only + CLA + licença comercial | ✅ | ✅ | sim | contradiz "tudo público": exige vender exceção, não distribuir liberdade |
+
+### Por que a 2 é uma armadilha
+
+LGPL exige que o usuário possa **substituir** a biblioteca e religar. Em GBA/Genesis o jogo é
+um binário único gravado em cartucho, assinado ou não; não existe "relinkar". Na prática os
+projetos ignoram isso — o que significa que a licença é descumprida por padrão. Licença que
+todo mundo viola é pior que licença nenhuma: ela não protege ninguém e assusta quem é sério.
+
+### Por que a 3 (MPL) não é o que você pediu
+
+MPL é copyleft **por arquivo**: se alguém modifica `src/core/mecha_scene.c`, precisa publicar
+o `mecha_scene.c` modificado. Mas pode criar `scene_v2.c` novo, fechar, e migrar o projeto
+para ele. Em 2 anos o framework fechou por substituição incremental. Tecnicamente legal,
+tecnicamente contrário à sua intenção.
+
+## 4. Decisão proposta: opção 1
+
+**GPL-3.0-or-later + MECHA Game Exception 1.0.**
+
+Precedentes que provam que o mecanismo funciona:
+
+| Projeto | Exceção | Efeito |
+|---|---|---|
+| GCC | *GCC Runtime Library Exception* | programas compilados com GCC não são GPL |
+| GNU Classpath / OpenJDK | *Classpath Exception* | programas Java não são GPL |
+| Bison | *Bison Exception* | parsers gerados não são GPL |
+| Linux | (nenhuma) | módulos proprietários são obra derivada — o oposto do seu caso |
+
+A exceção é uma **permissão adicional sob §7 da GPLv3**. §7 permite *acrescentar permissões*,
+nunca restrições. Isso impõe uma disciplina de redação: **nada de "não pode ser usado para
+fazer um framework concorrente"** — restrição desse tipo é inválida. O que se pode fazer é
+**limitar o escopo da permissão**: "esta permissão se aplica quando você combina o runtime
+com módulos independentes para produzir um jogo". Fora desse escopo, vale a GPL pura.
+
+## 5. As três condições que fazem a exceção funcionar
+
+### 5.1 A fronteira precisa estar no texto, não na intenção
+
+O maior risco de uma exceção de engine é a ambiguidade "o que é o jogo e o que é o framework".
+Definido em `LICENSE-EXCEPTION` §1:
+
+```
+MECHA Runtime  = src/core/ + targets/*/ral/
+MECHA Tools    = src/build/ + src/tool/ + src/lua/ + docs/ + formato .ads/.gds
+Independentes  = código, assets e scripts do jogo
+```
+
+Sem essas definições, qualquer advogado adversário argumenta que o "jogo" inclui o runtime —
+e a exceção evapora.
+
+### 5.2 Todo detentor de copyright precisa outorgar
+
+A exceção é outorgada **pelo detentor do copyright**. Se um contribuidor entra com "GPLv3" e
+sem a exceção, o trabalho dele fica sem a permissão adicional, e um jogo que o inclua perde o
+benefício.
+
+Hoje você é o único detentor — é **agora** que isso se resolve, não depois do primeiro
+contribuidor externo. Duas formas:
+
+| Mecanismo | Como funciona | Custo |
+|---|---|---|
+| **DCO + inbound nomeado** | `CONTRIBUTING.md` diz "contribuições entram sob GPL-3.0-or-later WITH MECHA Game Exception"; `git commit -s` afirma o direito de submeter sob essa licença | zero fricção; é o modelo "inbound=outbound" |
+| **CLA leve** | contribuidor assina outorga explícita da exceção | fricção; alguns devs recusam |
+
+Recomendação: **DCO com inbound nomeado**, com a porta aberta para CLA se um dia houver
+contribuição corporativa relevante. O DCO precisa citar a exceção explicitamente — não basta
+"GPLv3".
+
+### 5.3 Anti-tivoization (§6) precisa de uma permissão explícita
+
+GPLv3 §6 exige "Installation Information" para *User Products*. Um jogo em console é
+distribuído para um produto do usuário. Sem cláusula, poder-se-ia exigir que o estúdio
+publicasse o necessário para instalar versões modificadas — inviável e indesejado.
+
+A exceção inclui uma **permissão adicional** (não uma restrição) isentando o Jogo dessa
+obrigação. É o ponto de redação mais delicado do documento inteiro.
+
+## 6. Formato dos headers (SPDX)
+
+A base é `GPL-3.0-or-later`; a exceção é referenciada por `AdditionRef-` (SPDX 3.0 — mecanismo
+oficial para exceção customizada, confirmado na spec 3.0.1, anexo B).
+
+```c
+/* SPDX-FileCopyrightText: 2026 Bevel Drive */
+/* SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0 */
+```
+
+**Caveat honesto:** `AdditionRef-` é SPDX 3.0; ferramentas que implementam só a gramática 2.3
+(ScanCode, licensee em versões antigas) podem emitir aviso. Alternativa conservadora, aceita
+por todo mundo: `SPDX-License-Identifier: GPL-3.0-or-later` e a exceção só em
+`LICENSE-EXCEPTION`. Escolha uma e seja consistente; documente em `CONTRIBUTING.md`.
+
+## 7. O que a licença **não** resolve
+
+| Tema | Onde vive |
 |---|---|
-| GPL-3.0 puro, sem exceção | jogos de usuários viram GPL; adoção comercial inviável |
-| MIT/Apache-2.0 | contradiz a intenção declarada de usar GPL |
-| MPL-2.0 | copyleft por arquivo; boa opção, mas menos alinhada ao desejo do autor |
-| Domínio público / Unlicense | sem proteção contra apropriação fechada |
+| Nome "MECHA" e logo | `TRADEMARK.md` — GPL não licencia marca; forks não podem se apresentar como oficiais |
+| SDKs proprietários (Switch/PS5/Xbox) | incompatíveis com GPLv3 por definição; MECHA só suporta toolchains abertas. É decisão, não limitação. |
+| Patentes | GPLv3 §11 concede licença de patente implícita; sem cláusula extra necessária |
+| Assets e ROMs de usuários | não são cobertos pela GPL; o jogo é do autor |
 
-## Critério de revisão
-Revisitar se um estúdio comercial pedir suporte oficial a SDK fechado (a resposta é "não,
-por licença") ou se a comunidade pedir relicenciamento permissivo.
+## 8. Consequências
+
+### Positivas
+- Exigência do dono atendida nas duas pontas: framework sempre público, jogos vendáveis.
+- Copyleft forte: quem melhorar o MECHA precisa publicar a melhoria.
+- Compatível com GPLv3 (é GPLv3 + permissão), então projetos GPL podem usar MECHA.
+- Precedente claro (GCC/Classpath) reduz risco de contestação.
+
+### Negativas (aceitas)
+- Exige redação própria e revisão jurídica antes do primeiro release.
+- Exige disciplina de inbound em toda contribuição (DCO nomeando a exceção).
+- Quem quiser um runtime totalmente permissivo não vai usar MECHA. É intencional.
+- `AdditionRef-` ainda não é suportado por todo scanner SPDX.
+
+## 9. Critério de revisão
+
+Revisitar se: (a) um estúdio comercial relevante declarar que a exceção é insuficiente para o
+modelo de negócio dele; (b) a FSF publicar uma exceção canônica de engine; (c) `AdditionRef-`
+se mostrar problemático em ferramentas de auditoria — nesse caso trocar só o header, não a
+licença.
+
+## 10. Aviso
+
+Este documento é análise técnica de engenharia, não parecer jurídico. A redação de
+`LICENSE-EXCEPTION` deve ser revisada por advogado de propriedade intelectual antes do
+primeiro release público. O custo de uma revisão é ordens de magnitude menor que o de uma
+exceção ambígua descoberta por um comprador em due diligence.
