@@ -88,11 +88,22 @@ jobs:
           zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
              -Isrc/core/include -Itargets/gba/generated \
              -c tests/unit/mecha_abi_contract.c -o /tmp/abi_gba.o
-      - name: Nenhum ifdef de plataforma no contrato
+      - name: Nenhum ifdef de PLATAFORMA no contrato
         run: |
-          if grep -nE '#\s*if(n?def)?\s' tests/unit/mecha_abi_contract.c; then
-            echo "::error::o contrato MSL nao pode ter #ifdef"; exit 1
+          set -e
+          # #ifdef/#ifndef sao a forma de testar plataforma: proibidos no contrato MSL.
+          if grep -nE '^\s*#\s*(ifdef|ifndef)\b' tests/unit/mecha_abi_contract.c; then
+            echo '::error::#ifdef/#ifndef proibido no contrato MSL — use MECHA_HAS_*'
+            exit 1
           fi
+          # #if e permitido, mas so para testar MECHA_* (capability de build).
+          bad="$(grep -nE '^\s*#\s*if\s' tests/unit/mecha_abi_contract.c | grep -v 'MECHA_' || true)"
+          if [ -n "$bad" ]; then
+            printf '%s\n' "$bad"
+            echo '::error::#if so pode testar MECHA_* (capability), nao plataforma'
+            exit 1
+          fi
+          echo 'ok: sem teste de plataforma'
 
   conform:
     runs-on: ubuntu-latest
