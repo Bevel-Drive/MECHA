@@ -46,8 +46,9 @@ Requisitos: **Zig 0.17.1** e um `cc`. Sem Python, sem `pip` (ADR 0008).
 
 ```sh
 zig build validate   # valida todos os .ads/.gds + o vocabulario de capabilities
+zig build caps       # gera build/<family>/generated/mecha_caps.h
 zig build schema     # gera JSON Schema para editores em build/schema/
-zig build check      # validate + test + schema + guarda de stack
+zig build check      # validate + caps + test + schema + guarda de stack
 ```
 
 ```
@@ -62,12 +63,12 @@ o JSON Schema em `build/schema/` e artefato gerado, so para editores.
 ```sh
 # 1. contrato da ABI de fonte (MSL), no host
 cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
-   -Isrc/core/include -Itargets/host/generated \
+   -Isrc/core/include -Ibuild/host/generated \
    tests/unit/mecha_abi_contract.c -o /tmp/abi && /tmp/abi
 
 # 2. sonda de ABI: mede o alvo e escreve o relatorio
 mkdir -p build/host/conform
-cc -std=c99 -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
+cc -std=c99 -Isrc/core/include -Ibuild/host/generated -Itests/conformance/common \
    tests/conformance/common/*.c tests/conformance/host/abi_probe_host.c \
    -o build/host/conform/abi_probe_host
 ./build/host/conform/abi_probe_host build/host/conform/abi_report.bin

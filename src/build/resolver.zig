@@ -18,8 +18,7 @@ pub const Plan = plan_mod.Plan;
 
 pub const ResolveError = error{OutOfMemory};
 
-/// FNV-1a 64 sobre os bytes de entrada + versao do plano + perfil.
-/// Usado no `caps_hash`; std.crypto nao e necessario para uma impressao digital.
+/// FNV-1a 64 sobre os bytes de entrada + versao do plano.
 fn fingerprint(hasher: *std.hash.Fnv1a_64, bytes: []const u8) void {
     hasher.update(bytes);
 }
@@ -28,6 +27,23 @@ fn hexHash(allocator: std.mem.Allocator, value: u64) ResolveError![]const u8 {
     var buffer: [16]u8 = undefined;
     const text = std.fmt.bufPrint(&buffer, "{x:0>16}", .{value}) catch unreachable;
     return try allocator.dupe(u8, text);
+}
+
+/// Impressao digital do par (.ads, .gds) + versao do plano.
+///
+/// O perfil NAO entra no hash: `mecha_caps.h` e o mesmo para debug e release, e o
+/// header gerado usa exatamente este valor. Incluir o perfil faria o mesmo hardware
+/// produzir dois headers diferentes — e um deles ficaria desatualizado em silencio.
+pub fn capsHash(
+    allocator: std.mem.Allocator,
+    ads_bytes: []const u8,
+    gds_bytes: []const u8,
+) ResolveError![]const u8 {
+    var hasher = std.hash.Fnv1a_64.init();
+    fingerprint(&hasher, ads_bytes);
+    fingerprint(&hasher, gds_bytes);
+    fingerprint(&hasher, &[_]u8{plan_mod.plan_version});
+    return hexHash(allocator, hasher.final());
 }
 
 // ---------------------------------------------------------------------------
@@ -296,11 +312,7 @@ pub fn resolve(allocator: std.mem.Allocator, input: ResolveInput, report: *model
     }
 
     // --- caps_hash: impressao digital das entradas ---
-    var hasher = std.hash.Fnv1a_64.init();
-    fingerprint(&hasher, input.ads_bytes);
-    fingerprint(&hasher, input.gds_bytes);
-    fingerprint(&hasher, &[_]u8{plan_mod.plan_version});
-    fingerprint(&hasher, @tagName(input.profile));
+    const hash = try capsHash(allocator, input.ads_bytes, input.gds_bytes);
 
     // --- toolchain ---
     const names = try toolNames(allocator, ads.toolchain.family, ads.toolchain.target_triple);
@@ -367,7 +379,7 @@ pub fn resolve(allocator: std.mem.Allocator, input: ResolveInput, report: *model
         .binary_abi = ads.toolchain.abi,
         .c_standard = ads.toolchain.c_standard,
         .freestanding = ads.toolchain.freestanding,
-        .caps_hash = try hexHash(allocator, hasher.final()),
+        .caps_hash = hash,
         .toolchain_family = @tagName(ads.toolchain.family),
         .target_triple = ads.toolchain.target_triple,
         .programs = programs,
@@ -383,7 +395,7 @@ pub fn resolve(allocator: std.mem.Allocator, input: ResolveInput, report: *model
 }
 
 /// `nintendo.gba` → `gba`: o diretorio de build segue o alvo, nao o vendor.
-fn familyOf(target_id: []const u8) []const u8 {
+pub fn familyOf(target_id: []const u8) []const u8 {
     const first_dot = std.mem.indexOfScalar(u8, target_id, '.') orelse return target_id;
     const rest = target_id[first_dot + 1 ..];
     const second_dot = std.mem.indexOfScalar(u8, rest, '.') orelse return rest;
@@ -538,7 +550,7 @@ test "release sem pin de toolchain falha em alvo playable" {
     try testing.expect(found);
 }
 
-test "caps_hash e deterministico e muda com o perfil" {
+test "caps_hash e deterministico e independente do perfil" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
     const allocator = arena_state.allocator();
@@ -573,7 +585,11 @@ test "caps_hash e deterministico e muda com o perfil" {
         .gds_bytes = "gds",
     }, &first_report);
 
-    try testing.expect(!std.mem.eql(u8, first.caps_hash, debug_plan.caps_hash));
+    // O perfil muda flags, nao hardware: o hash tem que ser o mesmo, senao
+    // `mecha_caps.h` divergiria entre debug e release para o mesmo alvo.
+    try testing.expectEqualStrings(first.caps_hash, debug_plan.caps_hash);
+    // ...mas o plano continua sensivel ao perfil, nas flags.
+    try testing.expect(!std.mem.eql(u8, first.compiler_flags[1], debug_plan.compiler_flags[1]));
 }
 
 test "serializacao ZON do plano e deterministica" {

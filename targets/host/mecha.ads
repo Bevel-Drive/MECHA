@@ -139,6 +139,7 @@
             "runtime.vblank_irq",
             "runtime.lua_scripting",
             "runtime.debug_overlay",
+            "math.fast_div",
         },
     },
 }

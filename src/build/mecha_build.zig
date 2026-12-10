@@ -11,6 +11,8 @@ pub const capabilities = @import("capabilities.zig");
 pub const plan = @import("plan.zig");
 pub const resolver = @import("resolver.zig");
 pub const schema = @import("emit/schema.zig");
+pub const caps = @import("emit/caps.zig");
+pub const abi_facts = @import("abi_facts.zig");
 
 test {
     // Os testes de cada submodulo rodam via `zig build test`.
@@ -19,4 +21,6 @@ test {
     _ = plan;
     _ = resolver;
     _ = schema;
+    _ = caps;
+    _ = abi_facts;
 }

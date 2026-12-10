@@ -68,6 +68,26 @@ pub fn build(b: *std.Build) void {
     b.step("schema", "Gera JSON Schema a partir do modelo (artefato para editores)")
         .dependOn(&run_schema.step);
 
+    // --- mecha caps ----------------------------------------------------------
+    const caps_exe = b.addExecutable(.{
+        .name = "mecha-caps",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/caps.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    caps_exe.root_module.addImport("mecha_build", build_module);
+    b.installArtifact(caps_exe);
+
+    const run_caps = b.addRunArtifact(caps_exe);
+    run_caps.setCwd(b.path("."));
+    if (b.option([]const u8, "caps-target", "Alvo, ex.: nintendo.gba (default: todos)")) |target_id| {
+        run_caps.addArg(target_id);
+    }
+    b.step("caps", "Gera build/<family>/generated/mecha_caps.h")
+        .dependOn(&run_caps.step);
+
     // --- mecha plan ----------------------------------------------------------
     const plan_exe = b.addExecutable(.{
         .name = "mecha-plan",
@@ -115,6 +135,7 @@ pub fn build(b: *std.Build) void {
     const check = b.step("check", "validate + test + schema + no-python");
     check.dependOn(&run_validate.step);
     check.dependOn(&run_schema.step);
+    check.dependOn(&run_caps.step);
     check.dependOn(&run_model_tests.step);
     check.dependOn(&no_python.step);
 }

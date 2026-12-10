@@ -11,7 +11,7 @@
 | 1.2 | Validador + mensagens com caminho do campo | `tools/validate.zig` | **feito** — `memory.regions: "a" e "b" se sobrepoem"` |
 | 1.3 | `mecha.ads`/`mecha.gds` dos 3 alvos (ZON) | `targets/` | **feito** — `zig build validate` |
 | 1.4 | `ToolchainPlan` + `--explain` | `src/build/plan.zig`, `src/build/resolver.zig`, `tools/plan.zig` | **feito** — determinístico, 6 testes, ZON no stdout |
-| 1.5 | Gerador `mecha_caps.h` (hoje: exemplo manual) | `src/build/generator.zig` | `MECHA_HAS_*` gerados do ZON |
+| 1.5 | Gerador `mecha_caps.h` | `src/build/emit/caps.zig`, `abi_facts.zig`, `tools/caps.zig` | **feito** — derivado do .ads/.gds, goldens, determinístico |
 | 1.6 | `mecha_ral.h` + `mecha_abi.h` (MSL) | `src/core/include/mecha/` | **feito** — C99 `-pedantic` e C++17 |
 | 1.7 | RAL host mínima (SDL3, janela, blit) | `targets/host/ral/` | janela abre, limpa tela |
 | 1.8 | Conformidade nível 1 no host | `tests/conformance/host/` | `mecha conform` verde |

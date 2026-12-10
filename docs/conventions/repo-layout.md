@@ -30,7 +30,8 @@ MECHA/
 │   ├── core/                     C99 portátil. Nenhum include de plataforma.
 │   │   ├── include/mecha/*.h     superfície pública
 │   │   └── *.c
-│   ├── build/                    Zig: model.zig (schema), capabilities.zig, emit/schema.zig
+│   ├── build/                    Zig: model.zig (schema), capabilities.zig, abi_facts.zig,
+│   │                             emit/{schema,caps}.zig
 │   ├── tool/                     Zig: assets, atlas, quantização, debug
 │   └── lua/                      bindings (opcional, capability-gated)
 │
@@ -44,6 +45,7 @@ MECHA/
 │   ├── validate.zig              CLI: valida .ads/.gds + vocabulario de capabilities
 │   ├── conform_compare.zig       compara relatorio da sonda de ABI com expected.zon
 │   ├── schema.zig                CLI: emite JSON Schema para editores (build/schema/)
+│   ├── caps.zig                  CLI: emite build/<family>/generated/mecha_caps.h
 │   ├── toolchains/registry.zig   familias de toolchain conhecidas
 │   ├── lint-names/               verifica docs/conventions/naming.md
 │   ├── lint-symbols/             verifica simbolos inventados

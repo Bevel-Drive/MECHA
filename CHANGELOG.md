@@ -77,6 +77,10 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
   pertenca a dois modulos.
 
+- `src/build/emit/caps.zig` + `src/build/abi_facts.zig` + `tools/caps.zig` — `zig build caps`
+  deriva `mecha_caps.h` do `.ads`/`.gds`: fatos de ABI, pipeline, vídeo, memória e as
+  macros `MECHA_HAS_*` do vocabulário fechado. Determinístico, com 3 goldens em
+  `tests/golden/caps/`, compilando em x86-64 e ARM Thumb. Substitui os headers manuais.
 - `src/build/emit/schema.zig` + `tools/schema.zig` — `zig build schema` emite JSON Schema
   a partir do modelo Zig, em `build/schema/` (ignorado pelo git). Devolve o autocomplete de
   editor sem reintroduzir uma segunda fonte de verdade. 4 testes: JSON valido, enum fechado,

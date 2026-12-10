@@ -126,14 +126,18 @@ entregar 900 linhas não auditáveis.
 ## 9. Verificação mínima antes de dizer "pronto"
 
 ```sh
-zig build check      # validate + testes do modelo + guarda de stack (sem Python)
+zig build check      # validate + caps + testes do modelo + stack (sem Python)
 ```
 
 Para a sonda de ABI:
 
 ```sh
-cc -std=c99 -pedantic -Werror ... tests/unit/mecha_abi_contract.c   # contrato MSL
-./zig-out/bin/mecha-conform-compare <report.bin> <expected.zon>     # sonda de ABI
+# contrato MSL, compilado contra o caps GERADO (nunca um header a mao)
+cc -std=c99 -pedantic -Werror -Isrc/core/include -Ibuild/host/generated \
+   tests/unit/mecha_abi_contract.c -o /tmp/abi && /tmp/abi
+
+# sonda de ABI
+./zig-out/bin/mecha-conform-compare <report.bin> <expected.zon>
 ```
 
 Linguagem fora da stack (Python, Ruby, JS, ...) no repositorio e **falha de build**, nao

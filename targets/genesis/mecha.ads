@@ -193,6 +193,7 @@
         .provides_capabilities = .{
             "runtime.vblank_irq", "runtime.hblank_irq", "runtime.dma",
             "video.shadow_highlight", "audio.ym2612", "audio.psg",
+            "input.gamepad_3btn",
         },
     },
 }

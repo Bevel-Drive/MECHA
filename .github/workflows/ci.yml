@@ -23,7 +23,7 @@ jobs:
             echo "$forbidden"
             echo "::error::linguagem fora da stack do projeto (docs/adr/0008)"; exit 1
           fi
-      - name: Guardo do build.zig
+      - name: Guarda do build.zig
         run: zig build no-python
       - name: Todo fonte do repositorio esta versionado
         run: |
@@ -50,6 +50,30 @@ jobs:
         run: zig build validate
       - name: Validacao do modelo e do emissor (inclui parse do JSON gerado)
         run: zig build test
+      - name: mecha_caps.h gerado bate com os goldens
+        run: |
+          set -e
+          zig build caps
+          diff -u tests/golden/caps/host.h    build/host/generated/mecha_caps.h
+          diff -u tests/golden/caps/gba.h     build/gba/generated/mecha_caps.h
+          diff -u tests/golden/caps/genesis.h build/genesis/generated/mecha_caps.h
+      - name: Geracao de caps e deterministica
+        run: |
+          set -e
+          zig build caps
+          sha256sum build/*/generated/mecha_caps.h > /tmp/caps-first
+          zig build caps
+          sha256sum build/*/generated/mecha_caps.h > /tmp/caps-second
+          diff /tmp/caps-first /tmp/caps-second
+      - name: mecha_caps.h compila nos dois mundos
+        run: |
+          set -e
+          cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
+             -Isrc/core/include -Ibuild/host/generated \
+             -c tests/unit/mecha_abi_contract.c -o /tmp/caps_host.o
+          zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
+             -Isrc/core/include -Ibuild/gba/generated \
+             -c tests/unit/mecha_abi_contract.c -o /tmp/caps_gba.o
 
   schema:
     runs-on: ubuntu-latest
@@ -73,6 +97,8 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - name: Gerar mecha_caps.h
+        run: zig build caps
       - name: Contrato da RAL compila em C99 pedantic
         run: |
           printf '#include "mecha/mecha_ral.h"\nint main(void){return 0;}\n' > /tmp/hdr.c
@@ -80,13 +106,13 @@ jobs:
       - name: Contrato MSL no host
         run: |
           cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
-             -Isrc/core/include -Itargets/host/generated \
+             -Isrc/core/include -Ibuild/host/generated \
              tests/unit/mecha_abi_contract.c -o /tmp/abi_host
           /tmp/abi_host
       - name: Contrato MSL em ARM freestanding (prova de portabilidade)
         run: |
           zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
-             -Isrc/core/include -Itargets/gba/generated \
+             -Isrc/core/include -Ibuild/gba/generated \
              -c tests/unit/mecha_abi_contract.c -o /tmp/abi_gba.o
       - name: Nenhum ifdef de PLATAFORMA no contrato
         run: |
@@ -112,11 +138,13 @@ jobs:
       - uses: mlugg/setup-zig@v2
         with:
           version: 0.17.1
+      - name: Gerar mecha_caps.h
+        run: zig build caps
       - name: Compilar sonda de ABI (host)
         run: |
           mkdir -p build/host/conform
           cc -std=c99 -pedantic -Wall -Wextra -Werror -Wconversion \
-             -Isrc/core/include -Itargets/host/generated -Itests/conformance/common \
+             -Isrc/core/include -Ibuild/host/generated -Itests/conformance/common \
              tests/conformance/common/mecha_abi_probe.c \
              tests/conformance/common/mecha_abi_probe_extern.c \
              tests/conformance/host/abi_probe_host.c \
@@ -136,7 +164,7 @@ jobs:
       - name: Sonda portatil compila em ARM freestanding
         run: |
           zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
-             -Isrc/core/include -Itargets/gba/generated -Itests/conformance/common \
+             -Isrc/core/include -Ibuild/gba/generated -Itests/conformance/common \
              -c tests/conformance/common/mecha_abi_probe.c -o /tmp/probe_gba.o
 
   licenses:

@@ -89,8 +89,8 @@ startup e empacotador — e a ABI precisa casar (ex.: N64 usa o32).
 ### 3.3 A MSL compila em dois mundos sem `#ifdef`
 
 ```
-cc  ...       -Itargets/host/generated  tests/unit/mecha_abi_contract.c  → PASS
-zig cc -target thumb-freestanding-eabi ... -Itargets/gba/generated       → PASS
+cc  ...       -Ibuild/host/generated  tests/unit/mecha_abi_contract.c  → PASS
+zig cc -target thumb-freestanding-eabi ... -Ibuild/gba/generated       → PASS
 ```
 
 Mesmo arquivo, x86-64 e ARM Thumb, zero `#ifdef`. A única diferença é o `mecha_caps.h`

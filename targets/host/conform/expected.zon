@@ -16,7 +16,7 @@
         .long_long_bytes = 8,
         .ptr_bytes = 8,
         .size_t_bytes = 8,
-        .mecha_size_t_bytes = 4,
+        .mecha_size_t_bytes = 8,
         .fn_ptr_bytes = 8,
         .endian_little = 1,
         .has_fpu = 1,

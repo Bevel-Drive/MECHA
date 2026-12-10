@@ -27,22 +27,35 @@ e **declara** qual perfil MSL é válido. A verificação é por conformidade, n
 
 ## 2. Fatos gerados (não escritos à mão)
 
-O build gera `mecha_caps.h` com os fatos do alvo. A MSL é escrita em cima deles.
+`zig build caps` gera `build/<family>/generated/mecha_caps.h` a partir do `.ads` e do
+`.gds`. A MSL é escrita em cima dele. Implementação: `src/build/emit/caps.zig`.
+
+**Derivação, não invenção.** Cada macro vem de um campo:
+
+- alinhamento, varargs e `long long` vêm de `src/build/abi_facts.zig`, indexado por
+  `toolchain.abi`. ABI desconhecida **falha o build** — não existe default silencioso.
+- `MECHA_ABI_SIZE_T_BITS` vem da maior `memory.regions[].size` (MSL R4).
+- `MECHA_ABI_PTR_BITS` vem de `cpu.address_bus_bits`, arredondado para 16/32/64.
+- o resto (endianness, FPU, heap, alvo) vem diretamente do `.ads`.
+
+Editar `mecha_caps.h` à mão é proibido (`AGENTS.md` §11): ele é artefato em `build/`.
+A única cópia versionada é `tests/golden/caps/*.h`, usada para provar que a emissão não
+mudou por acidente.
 
 | Macro | Origem | Exemplo host | Exemplo genesis |
 |---|---|---|---|
 | `MECHA_ABI_CHAR_BIT` | assert da toolchain | 8 | 8 |
-| `MECHA_ABI_SIZE_T_BITS` | `.ads` `cpu.native_word_bits` / região máxima | 32 | 32 |
+| `MECHA_ABI_SIZE_T_BITS` | maior `memory.regions[].size` (MSL R4) | 64 | 32 |
 | `MECHA_ABI_PTR_BITS` | `.ads` `cpu.address_bus_bits` arredondado | 64 | 32 |
-| `MECHA_ABI_MAX_ALIGN` | toolchain | 16 | 2 |
-| `MECHA_ABI_STACK_ALIGN` | toolchain | 16 | 2 |
+| `MECHA_ABI_MAX_ALIGN` | `abi_facts.zig` (por `toolchain.abi`) | 16 | 2 |
+| `MECHA_ABI_STACK_ALIGN` | `abi_facts.zig` (por `toolchain.abi`) | 16 | 2 |
 | `MECHA_ABI_ENDIAN_LITTLE` | `.ads` `cpu.endianness` | 1 | 0 |
 | `MECHA_ABI_HAS_FPU_IEEE754` | `.ads` `cpu.has_fpu` | 1 | 0 |
-| `MECHA_ABI_HAS_INT64` | toolchain | 1 | 1 |
+| `MECHA_ABI_HAS_INT64` | `abi_facts.zig` | 1 | 1 |
 | `MECHA_ABI_HAS_HEAP` | `.ads` `memory.heap.policy != none` | 1 | 0 |
-| `MECHA_ABI_FUNCTION_POINTER_IS_DATA_POINTER` | toolchain (bancos de código) | 1 | 1 |
-| `MECHA_ABI_SUPPORTS_VARARGS` | toolchain | 1 | 1 |
-| `MECHA_ABI_TARGET_ID` | `.ads` `id` | `"mecha.host"` | `"sega.genesis"` |
+| `MECHA_ABI_FUNCTION_POINTER_IS_DATA_POINTER` | `abi_facts.zig` | 1 | 1 |
+| `MECHA_ABI_SUPPORTS_VARARGS` | `abi_facts.zig` | 1 | 1 |
+| `MECHA_TARGET_ID` (sem prefixo ABI) | `.ads` `id` | `"mecha.host"` | `"sega.genesis"` |
 
 ---
 
