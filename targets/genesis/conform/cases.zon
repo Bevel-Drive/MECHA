@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
+// Sem emulador configurado, a sonda de ABI do Genesis fica `pending` (nivel 1 parcial).
+// Quando o emulador entrar na CI, trocar `abi_probe_report` para `.pass`.
+.{
+    .target = "sega.genesis",
+    .level = 1,
+    .cases = .{
+        .{ .id = "declaration_valid", .expect = .pass },
+        .{ .id = "abi_probe_report", .expect = .pending },
+        .{ .id = "report_integrity", .expect = .pass },
+    },
+}

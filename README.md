@@ -47,6 +47,7 @@ Requisitos: **Zig 0.17.1** e um `cc`. Sem Python, sem `pip` (ADR 0008).
 ```sh
 zig build validate   # valida todos os .ads/.gds + o vocabulario de capabilities
 zig build caps       # gera build/<family>/generated/mecha_caps.h
+zig build conform    # roda a conformidade e compara com cases.zon
 zig build schema     # gera JSON Schema para editores em build/schema/
 zig build check      # validate + caps + test + schema + guarda de stack
 ```

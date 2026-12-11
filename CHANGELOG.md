@@ -77,6 +77,14 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
   pertenca a dois modulos.
 
+- `src/build/conformance.zig` + `tools/conform.zig` — `zig build conform` roda a suite de
+  nivel 1 do alvo, grava `build/<family>/conform/report.zon` com **checksum** e compara com
+  `targets/<family>/conform/cases.zon`. Regime `native` (consome a sonda) e `emulator`
+  (nivel 2, recusa explicitamente). Testado nos dois sentidos: falha quando `cases.zon` e
+  adulterado.
+- `src/build/abi_report.zig` — parser e comparador do relatorio binario de 40 bytes da
+  sonda de ABI, extraido para ser compartilhado por `conform_compare` e pelo runner.
+- `src/build/loader.zig` — carregamento + validacao de alvo, para nao haver quatro copias.
 - `src/build/emit/caps.zig` + `src/build/abi_facts.zig` + `tools/caps.zig` — `zig build caps`
   deriva `mecha_caps.h` do `.ads`/`.gds`: fatos de ABI, pipeline, vídeo, memória e as
   macros `MECHA_HAS_*` do vocabulário fechado. Determinístico, com 3 goldens em

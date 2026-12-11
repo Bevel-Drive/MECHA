@@ -19,7 +19,7 @@
 | `ToolchainPlan` + resolver determinístico | ✅ semana 1 |
 | Emissor de JSON Schema (editores) | ✅ |
 | Gerador de `mecha_caps.h` | ✅ **S1** |
-| Runner de conformidade | ❌ **S2** |
+| Runner de conformidade | ✅ **S2** |
 | RAL host | ❌ **S3** |
 | Pipeline de assets | ❌ **S4** |
 | RAL GBA / Genesis | ❌ **S5**, **S7** |
@@ -35,7 +35,7 @@ S1 caps ──┬──► S3 ral-host ──► S8 determinismo
 S4 assets ─────► S5, S7
 ```
 
-Paralelizável de imediato: **S2**, **S4** (S1 já foi feita).
+Paralelizável de imediato: **S4** (S1 e S2 já foram feitas).
 S3 e S5 dependem de S1+S2. S7 depende de S5.
 
 ## 3. As nove tarefas
@@ -43,7 +43,7 @@ S3 e S5 dependem de S1+S2. S7 depende de S5.
 | ID | Tarefa | Semanas | Depende | Entrega verificável |
 |---|---|---|---|---|
 | **S1** | Gerador de `mecha_caps.h` | 1 | — | ✅ **feito** — `zig build caps`, goldens, compila em x86-64 e ARM Thumb |
-| **S2** | Runner de conformidade + relatório | 1.5 | S1 | `zig build conform -Dtarget-id=host` produz relatório ZON e compara com `expected.zon` |
+| **S2** | Runner de conformidade + relatório | 1.5 | S1 | ✅ **feito** — `zig build conform`, checksum, goldens, recusa nível 2 |
 | **S3** | RAL host (SDL3 + SDL_GPU) | 2 | S1, S2 | janela abre, 1000 frames headless com hash estável, nível 1 verde |
 | **S4** | Pipeline de assets v1 | 2 | — | PNG indexado → tiles planar/chunky, quantização, goldens por hash |
 | **S5** | RAL GBA completa | 2.5 | S1, S2, S4 | modos 0/3/4, OAM, DMA, input, timer; nível 2 no mGBA |

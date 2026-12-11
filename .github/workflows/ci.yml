@@ -166,6 +166,38 @@ jobs:
           zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
              -Isrc/core/include -Ibuild/gba/generated -Itests/conformance/common \
              -c tests/conformance/common/mecha_abi_probe.c -o /tmp/probe_gba.o
+      - name: Runner de conformidade (nivel 1)
+        run: zig build conform
+      - name: Relatorio de conformidade bate com os goldens
+        run: |
+          set -e
+          diff -u tests/golden/conform/host.zon    build/host/conform/report.zon
+          diff -u tests/golden/conform/gba.zon     build/gba/conform/report.zon
+          diff -u tests/golden/conform/genesis.zon build/genesis/conform/report.zon
+      - name: O runner precisa FALHAR quando cases.zon for adulterado
+        run: |
+          set -e
+          cp targets/genesis/conform/cases.zon /tmp/cases.bak
+          sed -i 's|\.expect = \.pending }|\.expect = .pass }|' targets/genesis/conform/cases.zon
+          if zig build conform; then
+            cp /tmp/cases.bak targets/genesis/conform/cases.zon
+            echo '::error::o runner passou com expectativa adulterada — teste tautologico'
+            exit 1
+          fi
+          cp /tmp/cases.bak targets/genesis/conform/cases.zon
+      - name: Relatorio de conformidade e deterministico
+        run: |
+          set -e
+          zig build conform
+          sha256sum build/*/conform/report.zon > /tmp/conform-first
+          zig build conform
+          sha256sum build/*/conform/report.zon > /tmp/conform-second
+          diff /tmp/conform-first /tmp/conform-second
+      - name: Nivel 2 nao implementado e recusa explicitamente
+        run: |
+          if ./zig-out/bin/mecha-conform mecha.host --level 2; then
+            echo '::error::nivel 2 nao existe e o runner alegou sucesso'; exit 1
+          fi
 
   licenses:
     runs-on: ubuntu-latest

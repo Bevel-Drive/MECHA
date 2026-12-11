@@ -1,0 +1,13 @@
+// Gerado por `zig build conform`. Nao edite: fonte da verdade e o alvo.
+.{
+    .report_version = 1,
+    .target = "mecha.host",
+    .level = 1,
+    .plan_caps_hash = "ac19d8bd31f42bbc",
+    .cases = .{
+        .{ .id = "declaration_valid", .status = .pass },
+        .{ .id = "abi_probe_report", .status = .pass, .observed = .{ .{ .name = "fields_checked", .value = 17 } } },
+        .{ .id = "report_integrity", .status = .pass },
+    },
+    .checksum = 953266400,
+}

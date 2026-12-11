@@ -133,7 +133,8 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 | MSL | `src/core/include/mecha/mecha_abi.h` | ✅ regras verificadas em compile-time |
 | Sonda de ABI (portátil) | `tests/conformance/common/` | ✅ compila em host e ARM Thumb |
 | Sonda de ABI (transporte) | `targets/*/conform/abi_probe.c` | ⚠️ host ✅; genesis escrito, não compilado |
-| Comparador de conformidade | `tools/conform_compare.zig` | ✅ testado nos dois sentidos (passa/falha) |
+| Comparador de ABI | `src/build/abi_report.zig` + `tools/conform_compare.zig` | ✅ testado nos dois sentidos (passa/falha) |
+| Runner de conformidade | `src/build/conformance.zig` + `tools/conform.zig` | ✅ nível 1, relatório assinado, goldens |
 | Validador | `tools/validate.zig` + `src/build/model.zig` | ✅ implementado em Zig |
 | Emissor de JSON Schema | `src/build/emit/schema.zig` | ✅ `zig build schema`, deterministico |
 | Resolvedor + `ToolchainPlan` | `src/build/resolver.zig`, `plan.zig` | ✅ `zig build plan`, deterministico, 6 testes |

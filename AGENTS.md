@@ -126,7 +126,8 @@ entregar 900 linhas não auditáveis.
 ## 9. Verificação mínima antes de dizer "pronto"
 
 ```sh
-zig build check      # validate + caps + testes do modelo + stack (sem Python)
+zig build check      # validate + caps + test + schema + stack (sem Python)
+zig build conform    # conformidade nivel 1 (relatorio + comparacao com cases.zon)
 ```
 
 Para a sonda de ABI:

@@ -46,6 +46,7 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
+    conform.root_module.addImport("mecha_build", build_module);
     b.installArtifact(conform);
 
     // --- mecha schema emit ---------------------------------------------------
@@ -67,6 +68,26 @@ pub fn build(b: *std.Build) void {
     }
     b.step("schema", "Gera JSON Schema a partir do modelo (artefato para editores)")
         .dependOn(&run_schema.step);
+
+    // --- mecha conform -------------------------------------------------------
+    const conform_exe = b.addExecutable(.{
+        .name = "mecha-conform",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/conform.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    conform_exe.root_module.addImport("mecha_build", build_module);
+    b.installArtifact(conform_exe);
+
+    const run_conform = b.addRunArtifact(conform_exe);
+    run_conform.setCwd(b.path("."));
+    if (b.option([]const u8, "conform-target", "Alvo (default: todos)")) |target_id| {
+        run_conform.addArg(target_id);
+    }
+    b.step("conform", "Roda a conformidade e compara com cases.zon")
+        .dependOn(&run_conform.step);
 
     // --- mecha caps ----------------------------------------------------------
     const caps_exe = b.addExecutable(.{

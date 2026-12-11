@@ -13,6 +13,9 @@ pub const resolver = @import("resolver.zig");
 pub const schema = @import("emit/schema.zig");
 pub const caps = @import("emit/caps.zig");
 pub const abi_facts = @import("abi_facts.zig");
+pub const abi_report = @import("abi_report.zig");
+pub const conformance = @import("conformance.zig");
+pub const loader = @import("loader.zig");
 
 test {
     // Os testes de cada submodulo rodam via `zig build test`.
@@ -23,4 +26,7 @@ test {
     _ = schema;
     _ = caps;
     _ = abi_facts;
+    _ = abi_report;
+    _ = conformance;
+    _ = loader;
 }

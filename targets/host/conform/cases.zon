@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
+// O que o repositorio DECLARA esperar do alvo host (docs/specs/conformance.md §6).
+// `expect = .pass` obriga: se o caso nao rodar, o runner falha.
+.{
+    .target = "mecha.host",
+    .level = 1,
+    .cases = .{
+        .{ .id = "declaration_valid", .expect = .pass },
+        .{ .id = "abi_probe_report", .expect = .pass },
+        .{ .id = "report_integrity", .expect = .pass },
+    },
+}

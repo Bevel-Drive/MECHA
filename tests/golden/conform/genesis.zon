@@ -1,0 +1,13 @@
+// Gerado por `zig build conform`. Nao edite: fonte da verdade e o alvo.
+.{
+    .report_version = 1,
+    .target = "sega.genesis",
+    .level = 1,
+    .plan_caps_hash = "46daaf75c7dca529",
+    .cases = .{
+        .{ .id = "declaration_valid", .status = .pass },
+        .{ .id = "abi_probe_report", .status = .pending, .reason = "abi_report.bin ausente: rode o passo da sonda antes do runner" },
+        .{ .id = "report_integrity", .status = .pass },
+    },
+    .checksum = 2686156810,
+}

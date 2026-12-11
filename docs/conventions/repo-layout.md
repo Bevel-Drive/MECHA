@@ -31,6 +31,7 @@ MECHA/
 │   │   ├── include/mecha/*.h     superfície pública
 │   │   └── *.c
 │   ├── build/                    Zig: model.zig (schema), capabilities.zig, abi_facts.zig,
+│   │                             abi_report.zig, conformance.zig, loader.zig,
 │   │                             emit/{schema,caps}.zig
 │   ├── tool/                     Zig: assets, atlas, quantização, debug
 │   └── lua/                      bindings (opcional, capability-gated)
@@ -46,6 +47,7 @@ MECHA/
 │   ├── conform_compare.zig       compara relatorio da sonda de ABI com expected.zon
 │   ├── schema.zig                CLI: emite JSON Schema para editores (build/schema/)
 │   ├── caps.zig                  CLI: emite build/<family>/generated/mecha_caps.h
+│   ├── conform.zig               CLI: runner de conformidade (nivel 1)
 │   ├── toolchains/registry.zig   familias de toolchain conhecidas
 │   ├── lint-names/               verifica docs/conventions/naming.md
 │   ├── lint-symbols/             verifica simbolos inventados
