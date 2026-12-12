@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: GPL-3.0-or-later WITH AdditionRef-mecha-game-exception-1.0
+// O que o repositorio DECLARA esperar do alvo host_soft (docs/specs/conformance.md §6).
+// `abi_probe_report` fica pending porque a sonda ainda nao e construida para este alvo;
+// trocar para .pass quando o pipeline de build gerar o binario da sonda.
+.{
+    .target = "mecha.host_soft",
+    .level = 1,
+    .cases = .{
+        .{ .id = "declaration_valid", .expect = .pass },
+        .{ .id = "abi_probe_report", .expect = .pending },
+        .{ .id = "report_integrity", .expect = .pass },
+    },
+}

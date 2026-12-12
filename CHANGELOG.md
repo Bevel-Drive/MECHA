@@ -77,6 +77,11 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
   pertenca a dois modulos.
 
+- **RAL host_soft (S3, parte 2):** `targets/host_soft/ral/` implementa `mecha_ral_t`
+  inteiro em software: composicao de 2 planos de tiles com scroll e flip, sprites com
+  transparencia, paleta 256, contador de frame e input sintetico deterministico. Sem GPU,
+  sem display, sem dependencia externa — roda em CI. `targets/host_soft/conform/level1.c`
+  exercita o contrato por 120 frames e imprime hashes; a CI compara duas execucoes.
 - **Pipeline de assets (S4):** `src/tool/{png,quantize,tilepack,asset_format}.zig` +
   `tools/assets.zig`. `zig build assets -Dassets-dir=<dir>` empacota PNGs em `.mts`
   (planar ou chunky, conforme o `.gds`), com quantizacao inteira (sem `float`, MSL R12) e

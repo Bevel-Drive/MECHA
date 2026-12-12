@@ -275,3 +275,45 @@ jobs:
           if ls build/host/assets/*.mts 2>/dev/null; then
             echo "::error::host (rasterizer) gerou .mts"; exit 1
           fi
+
+  host-soft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Gerar mecha_caps.h do alvo
+        run: zig build caps
+      # STOPGAP: quem deve compilar um alvo e o emissor do ToolchainPlan (ADR 0007),
+      # que ainda nao existe. Enquanto isso, a receita vive aqui e no issues-backlog.
+      - name: Compilar RAL + binario de conformidade
+        run: |
+          mkdir -p build/host_soft
+          cc -std=c99 -pedantic -Wall -Wextra -Wconversion -Werror \
+             -Isrc/core/include -Ibuild/host_soft/generated -Itargets/host_soft/ral \
+             targets/host_soft/ral/ral.c \
+             targets/host_soft/ral/startup.c \
+             targets/host_soft/conform/level1.c \
+             -o build/host_soft/conform_level1
+      - name: 120 frames, duas execucoes, mesmo resultado
+        run: |
+          set -e
+          ./build/host_soft/conform_level1 > /tmp/run1.txt
+          ./build/host_soft/conform_level1 > /tmp/run2.txt
+          diff /tmp/run1.txt /tmp/run2.txt
+          cat /tmp/run1.txt
+      - name: Algo precisa mudar entre frame 0 e 120
+        run: |
+          first=$(grep hash_frame_0 /tmp/run1.txt | cut -d= -f2)
+          final=$(grep hash_final /tmp/run1.txt | cut -d= -f2)
+          if [ "$first" = "$final" ]; then
+            echo "::error::framebuffer identico entre frame 0 e 120 — nada foi composto"
+            exit 1
+          fi
+      - name: input_poll precisa gerar eventos
+        run: |
+          count=$(grep pressed_events /tmp/run1.txt | cut -d= -f2)
+          if [ "$count" -le 0 ]; then
+            echo "::error::input_poll nunca produziu buttons_pressed"; exit 1
+          fi
