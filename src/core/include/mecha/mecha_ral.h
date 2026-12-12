@@ -113,7 +113,9 @@ typedef struct mecha_ral_dispatch {
   mecha_extent_px video_base_resolution;
   uint16_t video_scanlines_per_frame;
   uint16_t sprite_max_per_scanline;
-  uint8_t palette_entries;
+  /* u16, nao u8: uma paleta 8bpp tem 256 entradas e 256 nao cabe em uint8_t.
+   * Descoberto ao implementar a primeira RAL. */
+  uint16_t palette_entries;
 
   /* Ciclo de vida. `init` e idempotente e fatal em erro. */
   void (*init)(const mecha_boot_config *config);
@@ -126,6 +128,11 @@ typedef struct mecha_ral_dispatch {
   void (*video_upload_tiles)(mecha_vram_slot slot, const void *data, uint32_t byte_count);
   void (*video_set_palette)(mecha_vram_slot slot, const mecha_rgb8 *colors, uint16_t color_count);
   void (*video_set_plane_scroll)(mecha_plane_id plane, int16_t x_px, int16_t y_px);
+  /* Escreve entradas do mapa de tiles do plano (entry_bits no .gds).
+   * Adicionado em S3: sem isto um pipeline tile_sprite_scanline nao tem como
+   * posicionar tiles, e o contrato seria inutilizavel. Entradas sao opacas para o
+   * core — a largura vem de planes[].entry_bits. */
+  void (*video_upload_map)(mecha_plane_id plane, const void *entries, uint16_t entry_count);
   void (*video_clear_sprites)(void);
   void (*video_draw_sprite)(const mecha_sprite_cmd *command);
 
