@@ -19,7 +19,8 @@ honesto de implementação.
 | | |
 |---|---|
 | **Índice / mapa de leitura** | [`docs/INDEX.md`](docs/INDEX.md) |
-| **Como a estrutura foi definida** | [`docs/04-como-a-estrutura-foi-definida.md`](docs/04-como-a-estrutura-foi-definida.md) |
+| **Por que o MECHA é assim (ensino)** | [`docs/05-por-que-assim.md`](docs/05-por-que-assim.md) |
+| Como a estrutura foi definida (histórico) | [`docs/04-como-a-estrutura-foi-definida.md`](docs/04-como-a-estrutura-foi-definida.md) |
 | Auditoria de viabilidade | [`docs/01-auditoria-de-viabilidade.md`](docs/01-auditoria-de-viabilidade.md) |
 | Arquitetura em camadas | [`docs/02-arquitetura.md`](docs/02-arquitetura.md) |
 | Glossário normativo | [`docs/03-glossario.md`](docs/03-glossario.md) |

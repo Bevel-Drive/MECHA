@@ -50,6 +50,10 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- `docs/05-por-que-assim.md` — guia de ensino do projeto: as cinco armadilhas que matam
+  projetos deste tipo, a decisão que escapa de cada uma, a fronteira dado×código, as três
+  perguntas de defesa e o teste de quatro perguntas para propostas novas.
+
 - **Licença adotada:** GPL-3.0-or-later + MECHA Game Exception 1.0 (ADR 0005 aceito).
   Framework copyleft; jogos podem ser comerciais.
 - `TRADEMARK.md` — política de marca, incluindo o selo "MECHA-compatible", que exige

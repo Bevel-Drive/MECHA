@@ -20,9 +20,10 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 3. `docs/02-arquitetura.md` §1 (o diagrama de camadas)
 4. `docs/03-glossario.md` (vocabulário)
 
-### "Vou desenvolver o MECHA" (45 min + specs conforme a área)
+### "Vou desenvolver o MECHA" (60 min + specs conforme a área)
 1. Tudo da trilha acima
-2. `docs/04-como-a-estrutura-foi-definida.md` — **por que** cada decisão existe
+2. `docs/05-por-que-assim.md` — as 5 armadilhas e o raciocínio de cada decisão
+3. `docs/04-como-a-estrutura-foi-definida.md` — a linhagem e as reversões
 3. `docs/specs/ads-spec.md` e `gds-spec.md` (o contrato de hardware)
 4. `docs/specs/abi-spec.md` (o que é portátil e o que não é)
 5. `docs/specs/portable-api.md` e `conformance.md`
@@ -59,6 +60,7 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 | `docs/02-arquitetura.md` | como as peças se encaixam, direção de dependência, contrato da RAL | ✅ |
 | `docs/03-glossario.md` | o que cada palavra significa **neste** projeto | ✅ |
 | `docs/04-como-a-estrutura-foi-definida.md` | a linhagem de evidência → decisão → artefato | ✅ |
+| `docs/05-por-que-assim.md` | **guia de ensino**: as 5 armadilhas, o teste de 4 perguntas, o que não se promete | ✅ |
 
 ### Contratos (specs)
 | Arquivo | Responde |
@@ -178,6 +180,8 @@ Nada entra sem um dos três: spec existente, ADR novo, ou item de `docs/plans/`.
 
 ## 5. Se você só ler uma coisa
 
-`docs/04-como-a-estrutura-foi-definida.md`. Ele explica por que o MECHA não tem compilador,
-por que `.gds` não é shader, e por que o build system foi gerado em vez de escrito — os três
-pontos onde a intuição inicial da maioria das pessoas erra.
+`docs/05-por-que-assim.md`. Ele explica, sem código, por que o MECHA não tem compilador, por
+que `.gds` não é shader, por que capability ausente é erro de build, e como avaliar se uma
+ideia nova está alinhada — é o documento para ensinar quem chega depois.
+
+Para o histórico de **como** chegamos aqui (incluindo as reversões), `docs/04-como-a-estrutura-foi-definida.md`.
