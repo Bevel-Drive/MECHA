@@ -32,7 +32,7 @@ primeiro: o 68000 + Z80 + VDP + header Sega multiplica as variáveis na primeira
 | 2.2 | Linker script + startup + header do cartucho | emulador boota |
 | 2.3 | RAL GBA: modo 3 (framebuffer) | cor sólida na tela = nível 1 |
 | 2.4 | RAL GBA: modo 0 (tiles) + OAM + paleta | sprite se move |
-| 2.5 | Pipeline de assets: PNG→tiles planar/chunky 4bpp | 1 tileset do jogo carrega |
+| 2.5 | Pipeline de assets: PNG→tiles planar/chunky 4bpp | **feito** — `zig build assets`, formato em `docs/specs/asset-format.md` |
 | 2.6 | Input + timer | gameplay responde |
 | 2.7 | Conformidade nível 2 | `gds_sprite_max_per_scanline_is_exact` passa |
 

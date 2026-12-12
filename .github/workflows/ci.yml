@@ -241,3 +241,37 @@ jobs:
           bad=$(grep -rnE '#\s*if(n?def)?\s+(_?__)?(GBA|GENESIS|WIN32|linux|APPLE|MEGA)' \
                 src/core || true)
           if [ -n "$bad" ]; then echo "$bad"; echo "::error::ifdef de plataforma no core (use MECHA_HAS_*)"; exit 1; fi
+
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Fixtures PNG sao PNG de verdade
+        run: |
+          set -e
+          for f in tests/assets/*.png; do
+            file "$f" | grep -q 'PNG image data' || { echo "::error::$f nao e PNG"; exit 1; }
+          done
+      - name: Empacotar fixtures nos 3 alvos
+        run: zig build assets -Dassets-dir=tests/assets
+      - name: Empacotamento e deterministico
+        run: |
+          set -e
+          sha256sum build/*/assets/*.mts > /tmp/assets-first
+          zig build assets -Dassets-dir=tests/assets
+          sha256sum build/*/assets/*.mts > /tmp/assets-second
+          diff /tmp/assets-first /tmp/assets-second
+      - name: Planar e chunky precisam produzir bytes DIFERENTES
+        run: |
+          if cmp -s build/genesis/assets/rgb_8x8.mts build/gba/assets/rgb_8x8.mts; then
+            echo "::error::planar e chunky geraram bytes identicos — tile_format ignorado"
+            exit 1
+          fi
+      - name: Alvo sem pipeline de tiles nao gera .mts
+        run: |
+          if ls build/host/assets/*.mts 2>/dev/null; then
+            echo "::error::host (rasterizer) gerou .mts"; exit 1
+          fi

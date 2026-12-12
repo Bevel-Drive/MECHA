@@ -77,6 +77,11 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
   pertenca a dois modulos.
 
+- **Pipeline de assets (S4):** `src/tool/{png,quantize,tilepack,asset_format}.zig` +
+  `tools/assets.zig`. `zig build assets -Dassets-dir=<dir>` empacota PNGs em `.mts`
+  (planar ou chunky, conforme o `.gds`), com quantizacao inteira (sem `float`, MSL R12) e
+  checksum no artefato. Fixtures PNG versionadas em `tests/assets/`, validadas por `file`
+  e por `tests/assets/fixtures_test.zig`. Formato em `docs/specs/asset-format.md`.
 - `src/build/conformance.zig` + `tools/conform.zig` — `zig build conform` roda a suite de
   nivel 1 do alvo, grava `build/<family>/conform/report.zon` com **checksum** e compara com
   `targets/<family>/conform/cases.zon`. Regime `native` (consome a sonda) e `emulator`

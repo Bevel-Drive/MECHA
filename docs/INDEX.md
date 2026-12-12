@@ -142,7 +142,7 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 | Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |
 | RAL host / GBA / Genesis | `targets/*/ral/` | ❌ não existe |
 | API portátil (`mecha/tile.h` etc.) | `src/core/include/mecha/` | ❌ só a RAL e a ABI existem |
-| Pipeline de assets | `src/tool/` | ❌ não existe |
+| Pipeline de assets | `src/tool/` + `tools/assets.zig` | ✅ PNG → `.mts` (planar/chunky), determinístico |
 | Lua | `src/lua/` | ❌ não existe |
 
 Legenda: ✅ pronto · ⚠️ parcial/bootstrap · ❌ planejado

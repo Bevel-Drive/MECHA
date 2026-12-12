@@ -21,7 +21,7 @@
 | Gerador de `mecha_caps.h` | ✅ **S1** |
 | Runner de conformidade | ✅ **S2** |
 | RAL host | ❌ **S3** |
-| Pipeline de assets | ❌ **S4** |
+| Pipeline de assets | ✅ **S4** |
 | RAL GBA / Genesis | ❌ **S5**, **S7** |
 | Emissor Ninja | ❌ **S6** |
 
@@ -35,7 +35,7 @@ S1 caps ──┬──► S3 ral-host ──► S8 determinismo
 S4 assets ─────► S5, S7
 ```
 
-Paralelizável de imediato: **S4** (S1 e S2 já foram feitas).
+S1, S2 e S4 feitas. A proxima e **S3** (RAL host), que destrava S5, S6 e S7.
 S3 e S5 dependem de S1+S2. S7 depende de S5.
 
 ## 3. As nove tarefas
@@ -45,7 +45,7 @@ S3 e S5 dependem de S1+S2. S7 depende de S5.
 | **S1** | Gerador de `mecha_caps.h` | 1 | — | ✅ **feito** — `zig build caps`, goldens, compila em x86-64 e ARM Thumb |
 | **S2** | Runner de conformidade + relatório | 1.5 | S1 | ✅ **feito** — `zig build conform`, checksum, goldens, recusa nível 2 |
 | **S3** | RAL host (SDL3 + SDL_GPU) | 2 | S1, S2 | janela abre, 1000 frames headless com hash estável, nível 1 verde |
-| **S4** | Pipeline de assets v1 | 2 | — | PNG indexado → tiles planar/chunky, quantização, goldens por hash |
+| **S4** | Pipeline de assets v1 | 2 | — | ✅ **feito** — PNG → `.mts`, quantização inteira, determinístico |
 | **S5** | RAL GBA completa | 2.5 | S1, S2, S4 | modos 0/3/4, OAM, DMA, input, timer; nível 2 no mGBA |
 | **S6** | Emissor Ninja | 1 | S1 | `build.ninja` com paridade de comandos ao backend `direct` |
 | **S7** | RAL Genesis | 3 | S5, S2 | VDP + PSG/YM2612 + header checksum; nível 2 no BlastEm |

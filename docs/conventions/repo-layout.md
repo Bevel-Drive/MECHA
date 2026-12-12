@@ -33,7 +33,7 @@ MECHA/
 │   ├── build/                    Zig: model.zig (schema), capabilities.zig, abi_facts.zig,
 │   │                             abi_report.zig, conformance.zig, loader.zig,
 │   │                             emit/{schema,caps}.zig
-│   ├── tool/                     Zig: assets, atlas, quantização, debug
+│   ├── tool/                     Zig: png, quantize, tilepack, asset_format (host-only)
 │   └── lua/                      bindings (opcional, capability-gated)
 │
 ├── targets/
@@ -48,6 +48,7 @@ MECHA/
 │   ├── schema.zig                CLI: emite JSON Schema para editores (build/schema/)
 │   ├── caps.zig                  CLI: emite build/<family>/generated/mecha_caps.h
 │   ├── conform.zig               CLI: runner de conformidade (nivel 1)
+│   ├── assets.zig                CLI: PNG -> .mts no formato do alvo
 │   ├── toolchains/registry.zig   familias de toolchain conhecidas
 │   ├── lint-names/               verifica docs/conventions/naming.md
 │   ├── lint-symbols/             verifica simbolos inventados
@@ -56,6 +57,8 @@ MECHA/
 │   └── migration/                migracao de schema
 │
 ├── tests/
+│   ├── assets/                   fixtures PNG versionadas + generate.zig + fixtures_test.zig
+│   ├── golden/                   caps/ e conform/ (artefatos de referencia)
 │   ├── unit/                     host, sem hardware (mecha_abi_contract.c)
 │   ├── conformance/common/       sonda de ABI portatil (compila em qualquer alvo)
 │   └── conformance/<target>/     transporte da sonda, roda no alvo/emulador

@@ -11,6 +11,12 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{ .preferred_optimize_mode = .Debug });
 
+    const tool_module = b.createModule(.{
+        .root_source_file = b.path("src/tool/mecha_tool.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
     const build_module = b.createModule(.{
         .root_source_file = b.path("src/build/mecha_build.zig"),
         .target = target,
@@ -68,6 +74,30 @@ pub fn build(b: *std.Build) void {
     }
     b.step("schema", "Gera JSON Schema a partir do modelo (artefato para editores)")
         .dependOn(&run_schema.step);
+
+    // --- mecha assets -------------------------------------------------------
+    const assets_exe = b.addExecutable(.{
+        .name = "mecha-assets",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/assets.zig"),
+            .target = target,
+            .optimize = optimize,
+        }),
+    });
+    assets_exe.root_module.addImport("mecha_tool", tool_module);
+    assets_exe.root_module.addImport("mecha_build", build_module);
+    b.installArtifact(assets_exe);
+
+    const run_assets = b.addRunArtifact(assets_exe);
+    run_assets.setCwd(b.path("."));
+    if (b.option([]const u8, "assets-target", "Alvo (default: todos)")) |target_id| {
+        run_assets.addArg(target_id);
+    }
+    if (b.option([]const u8, "assets-dir", "Diretorio de PNGs")) |directory| {
+        run_assets.addArgs(&.{ "--dir", directory });
+    }
+    b.step("assets", "Empacota PNGs em .mts no formato do alvo")
+        .dependOn(&run_assets.step);
 
     // --- mecha conform -------------------------------------------------------
     const conform_exe = b.addExecutable(.{
@@ -134,8 +164,18 @@ pub fn build(b: *std.Build) void {
     // --- testes do modelo ---------------------------------------------------
     const model_tests = b.addTest(.{ .root_module = build_module });
     const run_model_tests = b.addRunArtifact(model_tests);
-    b.step("test", "Roda os testes do modelo de dados")
-        .dependOn(&run_model_tests.step);
+
+    // Testes de tool + fixtures PNG reais (tests/assets/*.png).
+    const fixture_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("tests/assets/fixtures_test.zig"),
+        .target = target,
+        .optimize = optimize,
+    }) });
+    fixture_tests.root_module.addImport("mecha_tool", tool_module);
+    const run_fixture_tests = b.addRunArtifact(fixture_tests);
+    const test_step = b.step("test", "Roda os testes do modelo de dados e do pipeline de assets");
+    test_step.dependOn(&run_model_tests.step);
+    test_step.dependOn(&run_fixture_tests.step);
 
     // --- guarda de stack: nenhum Python neste repositorio -------------------
     const no_python = b.addSystemCommand(&.{
