@@ -54,9 +54,10 @@ jobs:
         run: |
           set -e
           zig build caps
-          diff -u tests/golden/caps/host.h    build/host/generated/mecha_caps.h
-          diff -u tests/golden/caps/gba.h     build/gba/generated/mecha_caps.h
-          diff -u tests/golden/caps/genesis.h build/genesis/generated/mecha_caps.h
+          diff -u tests/golden/caps/host.h      build/host/generated/mecha_caps.h
+          diff -u tests/golden/caps/gba.h       build/gba/generated/mecha_caps.h
+          diff -u tests/golden/caps/genesis.h   build/genesis/generated/mecha_caps.h
+          diff -u tests/golden/caps/host_soft.h build/host_soft/generated/mecha_caps.h
       - name: Geracao de caps e deterministica
         run: |
           set -e
@@ -287,15 +288,45 @@ jobs:
         run: zig build caps
       # STOPGAP: quem deve compilar um alvo e o emissor do ToolchainPlan (ADR 0007),
       # que ainda nao existe. Enquanto isso, a receita vive aqui e no issues-backlog.
-      - name: Compilar RAL + binario de conformidade
+      - name: Compilar RAL, conformidade e jogo de referencia
         run: |
           mkdir -p build/host_soft
-          cc -std=c99 -pedantic -Wall -Wextra -Wconversion -Werror \
-             -Isrc/core/include -Ibuild/host_soft/generated -Itargets/host_soft/ral \
-             targets/host_soft/ral/ral.c \
-             targets/host_soft/ral/startup.c \
+          CFLAGS="-std=c99 -pedantic -Wall -Wextra -Wconversion -Werror"
+          INC="-Isrc/core/include -Ibuild/host_soft/generated -Itargets/host_soft/ral -Itargets/host_soft/games"
+          cc $CFLAGS $INC \
+             targets/host_soft/ral/ral.c targets/host_soft/ral/startup.c \
              targets/host_soft/conform/level1.c \
              -o build/host_soft/conform_level1
+          cc $CFLAGS $INC \
+             src/core/mecha_core.c src/core/mecha_tile.c \
+             targets/host_soft/ral/ral.c targets/host_soft/ral/startup.c \
+             targets/host_soft/games/bounce.c targets/host_soft/games/driver.c \
+             -o build/host_soft/bounce
+      - name: O nucleo portatil compila em ARM freestanding
+        run: |
+          set -e
+          zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
+             -Isrc/core/include -Ibuild/gba/generated -c src/core/mecha_core.c -o /tmp/core.o
+          zig cc -target thumb-freestanding-eabi -std=c99 -pedantic -Wall -Wextra -Werror \
+             -Isrc/core/include -Ibuild/gba/generated -c src/core/mecha_tile.c -o /tmp/tile.o
+          if nm -u /tmp/core.o /tmp/tile.o | grep -Eq 'printf|malloc|fopen|exit'; then
+            echo "::error::o nucleo portatil referencia libc"; exit 1
+          fi
+      - name: Jogo de referencia roda 180 frames e e deterministico
+        run: |
+          set -e
+          ./build/host_soft/bounce > /tmp/game1.txt
+          ./build/host_soft/bounce > /tmp/game2.txt
+          diff /tmp/game1.txt /tmp/game2.txt
+          cat /tmp/game1.txt
+      - name: O jogo precisa ter se movido
+        run: |
+          x=$(grep player_x /tmp/game1.txt | cut -d= -f2)
+          y=$(grep player_y /tmp/game1.txt | cut -d= -f2)
+          if [ "$x" = "140" ] && [ "$y" = "100" ]; then
+            echo "::error::o jogador nao saiu da posicao inicial — o loop nao rodou"
+            exit 1
+          fi
       - name: 120 frames, duas execucoes, mesmo resultado
         run: |
           set -e

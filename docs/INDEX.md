@@ -142,7 +142,8 @@ engine rodando ainda. Esta tabela evita que alguém procure código que não exi
 | Emissor `build.ninja` | `src/build/emit/ninja.zig` | ❌ não existe |
 | RAL host_soft (tile/sprite, software) | `targets/host_soft/ral/` | ✅ 120 frames deterministicos, CI |
 | RAL host (GPU) / GBA / Genesis | `targets/*/ral/` | ❌ não existe |
-| API portátil (`mecha/tile.h` etc.) | `src/core/include/mecha/` | ❌ só a RAL e a ABI existem |
+| API portátil (`mecha/core.h`, `mecha/tile.h`) | `src/core/` | ✅ implementada, compila freestanding em ARM |
+| Jogo de referência | `targets/host_soft/games/` | ✅ 180 frames determinísticos |
 | Pipeline de assets | `src/tool/` + `tools/assets.zig` | ✅ PNG → `.mts` (planar/chunky), determinístico |
 | Lua | `src/lua/` | ❌ não existe |
 

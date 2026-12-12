@@ -43,3 +43,13 @@ Formato:
 - Resolver: empacotar SDL3 no bootstrap do build ou trocar o alvo de referencia por
   `framebuffer_chunky` e mover GPU para um alvo separado.
 - Detectado em: S3, 2026-12-12.
+
+## mapa-de-16-bits-na-api-portatil
+- Sintoma: `mecha_tile_map_load` recebe `const uint16_t *`, assumindo `entry_bits == 16`.
+- Arquivo(s): `src/core/include/mecha/tile.h`
+- Spec relacionada: `docs/specs/portable-api.md` §4, `docs/specs/gds-spec.md` §3.4
+- Impacto: alvo com `planes[].entry_bits` diferente de 16 nao tem API portatil (todos os
+  alvos atuais usam 16, entao nada quebra hoje). O gerador de caps nao emite `entry_bits`.
+- Resolver: emitir `MECHA_PLANE_ENTRY_BITS` em mecha_caps.h e expor variante tipada, ou
+  trocar a assinatura para `const void *` + validacao em build.
+- Detectado em: S3b, 2026-12-12.

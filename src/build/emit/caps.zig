@@ -233,7 +233,10 @@ pub fn generate(
             try writer.print("#define MECHA_PIPELINE_{s} {d}\n", .{ upper, value });
         }
         const model_upper = upperSnake(@tagName(gds.video.pipeline_model), &buffer);
-        try writer.print("#define MECHA_PIPELINE_MODEL MECHA_PIPELINE_{s}\n\n", .{model_upper});
+        try writer.print("#define MECHA_PIPELINE_MODEL MECHA_PIPELINE_{s}\n", .{model_upper});
+        // Gate de header: mecha/tile.h so existe em alvo de tiles (ADR 0006).
+        const has_tiles = gds.video.pipeline_model == .tile_sprite_scanline;
+        try writer.print("#define MECHA_HAS_TILE_PIPELINE ({d})\n\n", .{@intFromBool(has_tiles)});
     }
 
     try writer.writeAll("/* --- Video --- */\n");
@@ -250,6 +253,23 @@ pub fn generate(
         .{largestRegionOfKind(ads, .work_ram)});
     try writer.print("#define MECHA_MEMORY_SAVE_RAM_BYTES 0x{X}\n\n",
         .{largestRegionOfKind(ads, .save_ram)});
+
+    // Identificadores do .gds: o jogo usa nome, nunca indice magico.
+    try writer.writeAll("/* --- Planos e slots de VRAM (do .gds) --- */\n");
+    {
+        var buffer: [64]u8 = undefined;
+        for (gds.planes, 0..) |plane, index| {
+            const upper = upperSnake(plane.id, &buffer);
+            try writer.print("#define MECHA_PLANE_{s} {d}\n", .{ upper, index });
+        }
+        if (gds.vram) |vram| {
+            for (vram.layout, 0..) |slot, index| {
+                const upper = upperSnake(slot.id, &buffer);
+                try writer.print("#define MECHA_VRAM_SLOT_{s} {d}\n", .{ upper, index });
+            }
+        }
+    }
+    try writer.writeAll("\n");
 
     try writer.writeAll("/* --- Capabilities (vocabulario fechado: src/build/capabilities.zig) --- */\n");
     for (capabilities.all) |capability| {

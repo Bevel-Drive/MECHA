@@ -38,6 +38,7 @@
 #define MECHA_PIPELINE_RASTERIZER_FIXED 2
 #define MECHA_PIPELINE_RASTERIZER_PROGRAMMABLE 3
 #define MECHA_PIPELINE_MODEL MECHA_PIPELINE_TILE_SPRITE_SCANLINE
+#define MECHA_HAS_TILE_PIPELINE (1)
 
 /* --- Video --- */
 #define MECHA_VIDEO_WIDTH_PX 240
@@ -51,6 +52,16 @@
 /* --- Memoria --- */
 #define MECHA_MEMORY_WORK_RAM_BYTES 0x40000
 #define MECHA_MEMORY_SAVE_RAM_BYTES 0x8000
+
+/* --- Planos e slots de VRAM (do .gds) --- */
+#define MECHA_PLANE_BACKGROUND_0 0
+#define MECHA_PLANE_BACKGROUND_1 1
+#define MECHA_PLANE_BACKGROUND_2 2
+#define MECHA_PLANE_BACKGROUND_3 3
+#define MECHA_VRAM_SLOT_TILE_AREA_4BPP 0
+#define MECHA_VRAM_SLOT_BITMAP_MODE_3 1
+#define MECHA_VRAM_SLOT_BITMAP_MODE_4 2
+#define MECHA_VRAM_SLOT_BITMAP_MODE_5 3
 
 /* --- Capabilities (vocabulario fechado: src/build/capabilities.zig) --- */
 #define MECHA_HAS_VIDEO_TILE_PLANES(n) ((n) <= 4)

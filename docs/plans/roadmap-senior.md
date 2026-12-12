@@ -44,7 +44,7 @@ S3 e S5 dependem de S1+S2. S7 depende de S5.
 |---|---|---|---|---|
 | **S1** | Gerador de `mecha_caps.h` | 1 | — | ✅ **feito** — `zig build caps`, goldens, compila em x86-64 e ARM Thumb |
 | **S2** | Runner de conformidade + relatório | 1.5 | S1 | ✅ **feito** — `zig build conform`, checksum, goldens, recusa nível 2 |
-| **S3** | RAL host (SDL3 + SDL_GPU) | 2 | S1, S2 | ⚠️ **parcial** — RAL de software (`host_soft`) com 120 frames determinísticos; janela SDL3 pendente de ambiente |
+| **S3** | RAL host (SDL3 + SDL_GPU) | 2 | S1, S2 | ⚠️ **parcial** — RAL de software + API portátil + jogo de referência; janela SDL3 pendente de ambiente |
 | **S4** | Pipeline de assets v1 | 2 | — | ✅ **feito** — PNG → `.mts`, quantização inteira, determinístico |
 | **S5** | RAL GBA completa | 2.5 | S1, S2, S4 | modos 0/3/4, OAM, DMA, input, timer; nível 2 no mGBA |
 | **S6** | Emissor Ninja | 1 | S1 | `build.ninja` com paridade de comandos ao backend `direct` |

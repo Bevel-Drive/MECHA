@@ -77,6 +77,12 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
 - `src/build/mecha_build.zig` — raiz do modulo `mecha_build`, para que nenhum arquivo
   pertenca a dois modulos.
 
+- **API portatil + jogo de referencia (S3b):** `mecha/core.h` (init, frames, input, quit)
+  e `mecha/tile.h` (tileset, paleta, mapa, scroll, sprite) sobre a RAL. O nucleo
+  (`src/core/mecha_core.c`, `mecha_tile.c`) compila em `thumb-freestanding-eabi` sem
+  referenciar libc. `targets/host_soft/games/bounce.c` e um jogo freestanding que usa so
+  a API portatil; `driver.c` e o unico arquivo com stdio. Caps passa a emitir
+  `MECHA_PLANE_*`, `MECHA_VRAM_SLOT_*` e `MECHA_HAS_TILE_PIPELINE` do `.gds`.
 - **RAL host_soft (S3, parte 2):** `targets/host_soft/ral/` implementa `mecha_ral_t`
   inteiro em software: composicao de 2 planos de tiles com scroll e flip, sprites com
   transparencia, paleta 256, contador de frame e input sintetico deterministico. Sem GPU,
