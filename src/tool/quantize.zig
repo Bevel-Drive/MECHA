@@ -163,10 +163,11 @@ pub fn quantize(
         // Imagem totalmente transparente (ou vazia).
         const palette = try allocator.alloc(Rgb, reserved);
         for (palette) |*entry| entry.* = .{ .r = 0, .g = 0, .b = 0 };
-        return .{
-            .palette = palette,
-            .indices = try allocator.alloc(u8, pixel_count),
-        };
+        // `alloc` nao zera: sem o memset os indices saiam com lixo de heap e o
+        // golden mudava entre execucoes. Todo pixel transparente e indice 0.
+        const indices = try allocator.alloc(u8, pixel_count);
+        @memset(indices, 0);
+        return .{ .palette = palette, .indices = indices };
     }
 
     // --- 2. median cut ---

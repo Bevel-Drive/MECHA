@@ -62,6 +62,7 @@ fn writePng(
     color_type: u8,
     bit_depth: u8,
     palette: []const Rgb,
+    trns: []const u8,
     scanlines: []const u8,
 ) !void {
     var out: std.ArrayList(u8) = .empty;
@@ -86,6 +87,11 @@ fn writePng(
             try plte.appendSlice(allocator, &[_]u8{ color.r, color.g, color.b });
         }
         try chunk(&out, "PLTE", plte.items, allocator);
+    }
+
+    // tRNS: alfa por indice. So faz sentido em color_type 3.
+    if (trns.len > 0) {
+        try chunk(&out, "tRNS", trns, allocator);
     }
 
     var compressed: std.ArrayList(u8) = .empty;
@@ -132,7 +138,7 @@ pub fn main(init: std.process.Init) !void {
         }
         const scanlines = try withFilterNone(allocator, &pixels, 8, 8 * 3);
         defer allocator.free(scanlines);
-        try writePng(allocator, io, "tests/assets/rgb_8x8.png", 8, 8, 2, 8, &.{}, scanlines);
+        try writePng(allocator, io, "tests/assets/rgb_8x8.png", 8, 8, 2, 8, &.{}, &.{}, scanlines);
     }
 
     // 2. Paleta (color_type 3), 8x8, 4 cores, indice 0 = transparencia
@@ -151,7 +157,10 @@ pub fn main(init: std.process.Init) !void {
         }
         const scanlines = try withFilterNone(allocator, &pixels, 8, 8);
         defer allocator.free(scanlines);
-        try writePng(allocator, io, "tests/assets/indexed_8x8.png", 8, 8, 3, 8, &palette, scanlines);
+        // tRNS: indice 0 transparente, os outros opacos. Sem isto a fixture nao
+        // exercita o caminho de alfa por paleta.
+        const trns = [_]u8{ 0, 255, 255, 255 };
+        try writePng(allocator, io, "tests/assets/indexed_8x8.png", 8, 8, 3, 8, &palette, &trns, scanlines);
     }
 
     // 3. RGBA 8x8: xadrez com alpha 0 nos pixels pares
@@ -169,7 +178,7 @@ pub fn main(init: std.process.Init) !void {
         }
         const scanlines = try withFilterNone(allocator, &pixels, 8, 8 * 4);
         defer allocator.free(scanlines);
-        try writePng(allocator, io, "tests/assets/rgba_8x8.png", 8, 8, 6, 8, &.{}, scanlines);
+        try writePng(allocator, io, "tests/assets/rgba_8x8.png", 8, 8, 6, 8, &.{}, &.{}, scanlines);
     }
 
     // 4. RGB 16x8: dois tiles lado a lado
@@ -185,6 +194,6 @@ pub fn main(init: std.process.Init) !void {
         }
         const scanlines = try withFilterNone(allocator, &pixels, 8, 16 * 3);
         defer allocator.free(scanlines);
-        try writePng(allocator, io, "tests/assets/rgb_16x8.png", 16, 8, 2, 8, &.{}, scanlines);
+        try writePng(allocator, io, "tests/assets/rgb_16x8.png", 16, 8, 2, 8, &.{}, &.{}, scanlines);
     }
 }

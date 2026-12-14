@@ -15,9 +15,14 @@
 #define MAP_ROWS 32
 #define MAP_ENTRIES (MAP_COLS * MAP_ROWS)
 
-#define TILE_BRICK 0
-#define TILE_SOLID 1
-#define TILE_PLAYER_BASE 2
+/* Tile 0 e VAZIO (todos os pixels 0 = transparente). Isso importa: um plano cujo
+ * mapa nunca foi carregado fica todo zero, ou seja, tile 0 em todo lugar. Se tile 0
+ * fosse opaco, o plano B apagaria o plano A — foi exatamente o bug que a revisao de
+ * 2026-12 encontrou (o jogo "funcionava" e a imagem estava errada). */
+#define TILE_EMPTY 0
+#define TILE_BRICK 1
+#define TILE_SOLID 2
+#define TILE_PLAYER_BASE 3
 
 static uint8_t g_tileset_data[TILE_COUNT * TILE_BYTES];
 static uint16_t g_map[MAP_ENTRIES];
@@ -46,7 +51,9 @@ static void build_tiles(void)
       uint32_t y = pixel / 8U;
       uint8_t value = 0U;
 
-      if (tile == TILE_BRICK) {
+      if (tile == TILE_EMPTY) {
+        value = 0U;
+      } else if (tile == TILE_BRICK) {
         value = ((y % 4U) == 0U || (x % 4U) == 0U) ? 1U : 0U;
       } else if (tile == TILE_SOLID) {
         value = 2U;
@@ -79,6 +86,15 @@ void bounce_init(void)
   g_velocity_x = 2;
   g_velocity_y = 1;
   g_scroll_x = 0;
+
+  /* Plano B explicito: mapa vazio. Nao confiar que "nao carregado" seja inofensivo. */
+  {
+    uint16_t empty_map[MAP_ENTRIES];
+    for (uint32_t index = 0U; index < MAP_ENTRIES; index++) {
+      empty_map[index] = TILE_EMPTY;
+    }
+    mecha_tile_map_load(MECHA_PLANE_BACKGROUND_B, empty_map, (uint16_t)MAP_ENTRIES);
+  }
 
   g_tileset = mecha_tile_tileset_load(MECHA_VRAM_SLOT_TILE_AREA, g_tileset_data,
                                       (uint32_t)sizeof g_tileset_data, TILE_PLAYER_BASE,

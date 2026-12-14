@@ -157,6 +157,9 @@ pub fn decode(allocator: std.mem.Allocator, bytes: []const u8) Error!Image {
     var color_type_raw: u8 = 0;
     var palette_storage: [256 * 3]u8 = undefined;
     var palette_len: usize = 0;
+    // tRNS: alfa por indice de paleta. Sem isto, o decoder assumia que o indice 0
+    // era transparente — o que corrompe imagem que usa 0 como cor de verdade.
+    var trns_alpha: [256]u8 = @splat(255);
 
     var idat: std.ArrayList(u8) = .empty;
     defer idat.deinit(allocator);
@@ -188,6 +191,13 @@ pub fn decode(allocator: std.mem.Allocator, bytes: []const u8) Error!Image {
             if (length % 3 != 0 or length > 768) return error.BadChunk;
             @memcpy(palette_storage[0..length], data);
             palette_len = length / 3;
+        } else if (std.mem.eql(u8, chunk_type, "tRNS")) {
+            if (color_type_raw == 3) {
+                const count = @min(data.len, 256);
+                @memcpy(trns_alpha[0..count], data[0..count]);
+            }
+            // color_type 0 e 2 usam tRNS como cor unica transparente: nao
+            // suportado nesta versao (docs/issues-backlog.md).
         } else if (std.mem.eql(u8, chunk_type, "IDAT")) {
             try idat.appendSlice(allocator, data);
         } else if (std.mem.eql(u8, chunk_type, "IEND")) {
@@ -252,7 +262,7 @@ pub fn decode(allocator: std.mem.Allocator, bytes: []const u8) Error!Image {
                     pixels[target + 0] = palette_storage[base + 0];
                     pixels[target + 1] = palette_storage[base + 1];
                     pixels[target + 2] = palette_storage[base + 2];
-                    pixels[target + 3] = if (index == 0) 0 else 255;
+                    pixels[target + 3] = trns_alpha[index];
                 },
                 .grayscale => {
                     const value = paletteIndex(row, x, bit_depth);

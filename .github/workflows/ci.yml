@@ -302,6 +302,11 @@ jobs:
              targets/host_soft/ral/ral.c targets/host_soft/ral/startup.c \
              targets/host_soft/games/bounce.c targets/host_soft/games/driver.c \
              -o build/host_soft/bounce
+          # Regressao dos bugs de composicao achados na revisao de 2026-12
+          cc $CFLAGS $INC \
+             targets/host_soft/ral/ral.c targets/host_soft/ral/startup.c \
+             targets/host_soft/conform/layers.c \
+             -o build/host_soft/layers
       - name: O nucleo portatil compila em ARM freestanding
         run: |
           set -e
@@ -312,6 +317,8 @@ jobs:
           if nm -u /tmp/core.o /tmp/tile.o | grep -Eq 'printf|malloc|fopen|exit'; then
             echo "::error::o nucleo portatil referencia libc"; exit 1
           fi
+      - name: Composicao de planos e wrap do mapa (regressao)
+        run: ./build/host_soft/layers
       - name: Jogo de referencia roda 180 frames e e deterministico
         run: |
           set -e

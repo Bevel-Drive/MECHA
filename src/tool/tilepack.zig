@@ -28,8 +28,8 @@ pub const Error = error{
 
 fn bytesPerChunkyTile(bits_per_pixel: u8) Error!usize {
     return switch (bits_per_pixel) {
-        1 => 8,
-        2 => 16,
+        // 1 e 2 bpp chunky nao estao implementados em `packChunky`. Aceitar aqui
+        // fazia o erro aparecer DEPOIS de alocar (ver issues-backlog).
         4 => 32,
         8 => 64,
         else => error.UnsupportedBitsPerPixel,

@@ -96,12 +96,14 @@ static void draw_plane(uint8_t plane_index)
 
   for (int32_t y = 0; y < MECHA_HOST_SOFT_HEIGHT; y++) {
     const int32_t world_y = y + scroll_y;
-    const int32_t tile_row = world_y / 8;
+    /* O mapa repete: sem o modulo, a coluna 64 le a linha seguinte e a imagem
+     * cisalha em diagonal; perto da ultima linha o indice passa do array. */
+    const int32_t tile_row = (world_y / 8) % MECHA_HOST_SOFT_MAP_ROWS;
     const int32_t pixel_row = world_y % 8;
 
     for (int32_t x = 0; x < MECHA_HOST_SOFT_WIDTH; x++) {
       const int32_t world_x = x + scroll_x;
-      const int32_t tile_col = world_x / 8;
+      const int32_t tile_col = (world_x / 8) % MECHA_HOST_SOFT_MAP_COLS;
       int32_t pixel_col = world_x % 8;
 
       const uint16_t entry = map[(uint32_t)(tile_row * MECHA_HOST_SOFT_MAP_COLS + tile_col)];
@@ -133,7 +135,6 @@ static void draw_sprite(const mecha_sprite_cmd *command)
   }
 
   const int32_t tiles_wide = width_px / 8;
-  const int32_t tiles_high = height_px / 8;
 
   for (int32_t dy = 0; dy < height_px; dy++) {
     const int32_t screen_y = (int32_t)command->y_px + dy;
@@ -172,7 +173,6 @@ static void draw_sprite(const mecha_sprite_cmd *command)
         g_framebuffer[(uint32_t)(screen_y * MECHA_HOST_SOFT_WIDTH + screen_x)] = value;
       }
     }
-    (void)tiles_high;
   }
 }
 
