@@ -50,6 +50,8 @@ Versionamento: [SemVer](https://semver.org/lang/pt-BR/), com a ressalva de que
   o prompt impede a IA de inventar hardware.
 
 ### Adicionado (semana 1)
+- `docs/06-anatomia.md` — tour guiado do dado: 9 paradas do `.ads` ao pixel, a pergunta
+  que cada arquivo responde, o mapa "quero mudar X, onde toco?", e 3 exercícios de leitura.
 - `docs/05-por-que-assim.md` — guia de ensino do projeto: as cinco armadilhas que matam
   projetos deste tipo, a decisão que escapa de cada uma, a fronteira dado×código, as três
   perguntas de defesa e o teste de quatro perguntas para propostas novas.
