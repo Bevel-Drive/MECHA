@@ -25,11 +25,11 @@ Tempo de leitura para entender a estrutura completa: **~45 minutos**. Ordem reco
 2. `docs/05-por-que-assim.md` — as 5 armadilhas e o raciocínio de cada decisão
 3. `docs/06-anatomia.md` — o caminho do `.ads` ao pixel, parada por parada
 4. `docs/04-como-a-estrutura-foi-definida.md` — a linhagem e as reversões
-3. `docs/specs/ads-spec.md` e `gds-spec.md` (o contrato de hardware)
-4. `docs/specs/abi-spec.md` (o que é portátil e o que não é)
-5. `docs/specs/portable-api.md` e `conformance.md`
-6. `docs/adr/` — decisões com critério de revisão
-7. `docs/conventions/` — naming, estilo, layout, workflow
+5. `docs/specs/ads-spec.md` e `gds-spec.md` — o contrato de hardware
+6. `docs/specs/abi-spec.md` — o que é portátil e o que não é
+7. `docs/specs/portable-api.md` e `conformance.md`
+8. `docs/adr/` — decisões com critério de revisão
+9. `docs/conventions/` — naming, estilo, layout, workflow
 
 ### "Vou adicionar um alvo novo" (20 min + trabalho real)
 1. `targets/README.md` — checklist
